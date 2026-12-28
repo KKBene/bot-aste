@@ -71,3 +71,11 @@ def test_badge_distingue_nuovo_annuncio_da_nuovo_nel_report():
     novita = prepara_novita({"PVP-1"}, [], entrati={"PVP-2"})
     assert "Nuovo annuncio" in _badge_novita_html(novita["PVP-1"])
     assert "Nuovo nel report" in _badge_novita_html(novita["PVP-2"])
+
+
+def test_card_mostra_la_stazione_vicina():
+    asta = _asta(score_breakdown={"stazione": {"nome": "Cislago", "km": 0.24}})
+    assert "Stazione Cislago a 240 m" in _card_html(asta, {})
+    asta = _asta(score_breakdown={"stazione": {"nome": "Tradate", "km": 5.2}})
+    assert "Stazione Tradate a 5,2 km" in _card_html(asta, {})
+    assert "Stazione" not in _card_html(_asta(), {})

@@ -1,0 +1,3790 @@
+{
+"fonte": "OpenStreetMap (ODbL) via Overpass",
+"regioni_iso": [
+"IT-25",
+"IT-21"
+],
+"aggiornato": "2026-12-28",
+"stazioni": [
+{
+"nome": "Abbadia Lariana",
+"lat": 45.895785,
+"lng": 9.33509
+},
+{
+"nome": "Abbiategrasso",
+"lat": 45.397587,
+"lng": 8.920444
+},
+{
+"nome": "Acquanegra Cremonese",
+"lat": 45.171999,
+"lng": 9.888941
+},
+{
+"nome": "Acqui Terme",
+"lat": 44.672513,
+"lng": 8.473479
+},
+{
+"nome": "Agliano-Castelnuovo Calcea",
+"lat": 44.786195,
+"lng": 8.267829
+},
+{
+"nome": "Agognate",
+"lat": 45.472243,
+"lng": 8.579514
+},
+{
+"nome": "Airasca",
+"lat": 44.928031,
+"lng": 7.483329
+},
+{
+"nome": "Airuno",
+"lat": 45.755485,
+"lng": 9.422332
+},
+{
+"nome": "Alba",
+"lat": 44.697758,
+"lng": 8.030749
+},
+{
+"nome": "Albairate-Vermezzo",
+"lat": 45.404439,
+"lng": 8.957963
+},
+{
+"nome": "Albano Sant’Alessandro",
+"lat": 45.682828,
+"lng": 9.767687
+},
+{
+"nome": "Albate-Trecallo",
+"lat": 45.777504,
+"lng": 9.095816
+},
+{
+"nome": "Albizzate-Solbiate Arno",
+"lat": 45.723211,
+"lng": 8.806282
+},
+{
+"nome": "Albonese",
+"lat": 45.297967,
+"lng": 8.714616
+},
+{
+"nome": "Albuzzano",
+"lat": 45.172369,
+"lng": 9.261751
+},
+{
+"nome": "Alessandria",
+"lat": 44.908778,
+"lng": 8.607443
+},
+{
+"nome": "Alpignano",
+"lat": 45.091282,
+"lng": 7.523824
+},
+{
+"nome": "Ambivere-Mapello",
+"lat": 45.722192,
+"lng": 9.550439
+},
+{
+"nome": "Anzano del Parco",
+"lat": 45.765101,
+"lng": 9.20268
+},
+{
+"nome": "Aplecchio",
+"lat": 45.840209,
+"lng": 9.658424
+},
+{
+"nome": "Arcene",
+"lat": 45.575145,
+"lng": 9.605427
+},
+{
+"nome": "Arcisate",
+"lat": 45.858557,
+"lng": 8.863117
+},
+{
+"nome": "Arcore",
+"lat": 45.62378,
+"lng": 9.322914
+},
+{
+"nome": "Ardenno-Masino",
+"lat": 46.161607,
+"lng": 9.650654
+},
+{
+"nome": "Arena Po",
+"lat": 45.082048,
+"lng": 9.360526
+},
+{
+"nome": "Arona",
+"lat": 45.755585,
+"lng": 8.559439
+},
+{
+"nome": "Arosio",
+"lat": 45.718315,
+"lng": 9.210134
+},
+{
+"nome": "Arquata Scrivia",
+"lat": 44.692231,
+"lng": 8.885005
+},
+{
+"nome": "Asola",
+"lat": 45.220472,
+"lng": 10.40244
+},
+{
+"nome": "Asso",
+"lat": 45.854972,
+"lng": 9.269316
+},
+{
+"nome": "Asti",
+"lat": 44.894737,
+"lng": 8.207598
+},
+{
+"nome": "Avigliana",
+"lat": 45.085389,
+"lng": 7.40094
+},
+{
+"nome": "Bagnasco",
+"lat": 44.303324,
+"lng": 8.046133
+},
+{
+"nome": "Bagnolo Mella",
+"lat": 45.42837,
+"lng": 10.18366
+},
+{
+"nome": "Balangero",
+"lat": 45.265716,
+"lng": 7.519486
+},
+{
+"nome": "Baldichieri - Tigliole",
+"lat": 44.899178,
+"lng": 8.091206
+},
+{
+"nome": "Balzola",
+"lat": 45.174139,
+"lng": 8.400775
+},
+{
+"nome": "Bandito",
+"lat": 44.722079,
+"lng": 7.819455
+},
+{
+"nome": "Barasso-Comerio",
+"lat": 45.835248,
+"lng": 8.750998
+},
+{
+"nome": "Barbianello",
+"lat": 45.072249,
+"lng": 9.205523
+},
+{
+"nome": "Bardonecchia",
+"lat": 45.076463,
+"lng": 6.70974
+},
+{
+"nome": "Baveno",
+"lat": 45.909206,
+"lng": 8.502259
+},
+{
+"nome": "Bazzana",
+"lat": 44.777038,
+"lng": 8.401524
+},
+{
+"nome": "Beaulard",
+"lat": 45.046589,
+"lng": 6.759852
+},
+{
+"nome": "Beinette",
+"lat": 44.367841,
+"lng": 7.64492
+},
+{
+"nome": "Belgioioso",
+"lat": 45.164415,
+"lng": 9.31689
+},
+{
+"nome": "Belgirate",
+"lat": 45.843349,
+"lng": 8.571066
+},
+{
+"nome": "Bellano-Tartavalle Terme",
+"lat": 46.039513,
+"lng": 9.302602
+},
+{
+"nome": "Bellinzago",
+"lat": 45.56681,
+"lng": 8.62745
+},
+{
+"nome": "Bergamasco",
+"lat": 44.819861,
+"lng": 8.46131
+},
+{
+"nome": "Bergamo",
+"lat": 45.690384,
+"lng": 9.674997
+},
+{
+"nome": "Bergamo Ospedale",
+"lat": 45.688177,
+"lng": 9.638682
+},
+{
+"nome": "Besana",
+"lat": 45.70274,
+"lng": 9.283023
+},
+{
+"nome": "Besnate",
+"lat": 45.695455,
+"lng": 8.761279
+},
+{
+"nome": "Besozzo",
+"lat": 45.842322,
+"lng": 8.663218
+},
+{
+"nome": "Bianzone",
+"lat": 46.179386,
+"lng": 10.112521
+},
+{
+"nome": "Bianzè",
+"lat": 45.309344,
+"lng": 8.115554
+},
+{
+"nome": "Biassono-Lesmo Parco",
+"lat": 45.632197,
+"lng": 9.298289
+},
+{
+"nome": "Biella San Paolo",
+"lat": 45.557184,
+"lng": 8.067399
+},
+{
+"nome": "Bistagno",
+"lat": 44.65932,
+"lng": 8.372057
+},
+{
+"nome": "Bisuschio–Viggiù",
+"lat": 45.870682,
+"lng": 8.88776
+},
+{
+"nome": "Boario Terme",
+"lat": 45.892233,
+"lng": 10.190923
+},
+{
+"nome": "Bollate Centro",
+"lat": 45.542736,
+"lng": 9.123084
+},
+{
+"nome": "Bollate Nord",
+"lat": 45.55262,
+"lng": 9.112072
+},
+{
+"nome": "Bolzano Novarese",
+"lat": 45.759687,
+"lng": 8.440883
+},
+{
+"nome": "Borgaro",
+"lat": 45.153298,
+"lng": 7.648754
+},
+{
+"nome": "Borgo Lavezzaro",
+"lat": 45.318734,
+"lng": 8.703183
+},
+{
+"nome": "Borgo Revel",
+"lat": 45.190037,
+"lng": 8.018291
+},
+{
+"nome": "Borgo San Dalmazzo",
+"lat": 44.326216,
+"lng": 7.48622
+},
+{
+"nome": "Borgo San Martino",
+"lat": 45.087128,
+"lng": 8.520697
+},
+{
+"nome": "Borgo Ticino",
+"lat": 45.691938,
+"lng": 8.602523
+},
+{
+"nome": "Borgo Vercelli",
+"lat": 45.359148,
+"lng": 8.461631
+},
+{
+"nome": "Borgofranco d'Ivrea",
+"lat": 45.514735,
+"lng": 7.854664
+},
+{
+"nome": "Borgolombardo",
+"lat": 45.403127,
+"lng": 9.271834
+},
+{
+"nome": "Borgomanero",
+"lat": 45.700864,
+"lng": 8.468231
+},
+{
+"nome": "Borgonato-Adro",
+"lat": 45.622245,
+"lng": 10.020042
+},
+{
+"nome": "Borgone di Susa",
+"lat": 45.123379,
+"lng": 7.236091
+},
+{
+"nome": "Borgoratto",
+"lat": 44.835999,
+"lng": 8.538277
+},
+{
+"nome": "Borgosesia",
+"lat": 45.716345,
+"lng": 8.283224
+},
+{
+"nome": "Bornato-Calino",
+"lat": 45.590352,
+"lng": 10.032986
+},
+{
+"nome": "Bosconero",
+"lat": 45.267502,
+"lng": 7.761915
+},
+{
+"nome": "Bovisio Masciago-Mombello",
+"lat": 45.612011,
+"lng": 9.141265
+},
+{
+"nome": "Bozzolo",
+"lat": 45.107248,
+"lng": 10.472638
+},
+{
+"nome": "Bra",
+"lat": 44.693667,
+"lng": 7.848629
+},
+{
+"nome": "Brandizzo",
+"lat": 45.17874,
+"lng": 7.841181
+},
+{
+"nome": "Brenna-Alzate",
+"lat": 45.754171,
+"lng": 9.183275
+},
+{
+"nome": "Breno",
+"lat": 45.959148,
+"lng": 10.305746
+},
+{
+"nome": "Brescia",
+"lat": 45.532165,
+"lng": 10.212818
+},
+{
+"nome": "Brescia Borgo San Giovanni",
+"lat": 45.543202,
+"lng": 10.190719
+},
+{
+"nome": "Brescia Violino",
+"lat": 45.545161,
+"lng": 10.167792
+},
+{
+"nome": "Bressana Argine",
+"lat": 45.072756,
+"lng": 9.137028
+},
+{
+"nome": "Bressana Bottarone",
+"lat": 45.086267,
+"lng": 9.110698
+},
+{
+"nome": "Briona",
+"lat": 45.538699,
+"lng": 8.478832
+},
+{
+"nome": "Broni",
+"lat": 45.066319,
+"lng": 9.258798
+},
+{
+"nome": "Brozolo",
+"lat": 45.121325,
+"lng": 8.05897
+},
+{
+"nome": "Bruno",
+"lat": 44.797976,
+"lng": 8.439651
+},
+{
+"nome": "Bruzolo",
+"lat": 45.131194,
+"lng": 7.201586
+},
+{
+"nome": "Busca",
+"lat": 44.520599,
+"lng": 7.481594
+},
+{
+"nome": "Bussoleno",
+"lat": 45.139616,
+"lng": 7.144812
+},
+{
+"nome": "Busto Arsizio FS",
+"lat": 45.616073,
+"lng": 8.86473
+},
+{
+"nome": "Busto Arsizio Nord",
+"lat": 45.606208,
+"lng": 8.851403
+},
+{
+"nome": "Buttafava",
+"lat": 45.621423,
+"lng": 9.301287
+},
+{
+"nome": "Buttogno",
+"lat": 46.135725,
+"lng": 8.450553
+},
+{
+"nome": "Cabiate",
+"lat": 45.675922,
+"lng": 9.168443
+},
+{
+"nome": "Cadorago",
+"lat": 45.729844,
+"lng": 9.041149
+},
+{
+"nome": "Calamandrana",
+"lat": 44.738982,
+"lng": 8.331554
+},
+{
+"nome": "Caldè",
+"lat": 45.945626,
+"lng": 8.663238
+},
+{
+"nome": "Calolziocorte-Olginate",
+"lat": 45.80176,
+"lng": 9.427106
+},
+{
+"nome": "Caltignaga",
+"lat": 45.519203,
+"lng": 8.591643
+},
+{
+"nome": "Calusco",
+"lat": 45.6842,
+"lng": 9.470795
+},
+{
+"nome": "Caluso",
+"lat": 45.303171,
+"lng": 7.902511
+},
+{
+"nome": "Calvisano",
+"lat": 45.346564,
+"lng": 10.34934
+},
+{
+"nome": "Cambiano-Santena",
+"lat": 44.966472,
+"lng": 7.773209
+},
+{
+"nome": "Camnago-Lentate",
+"lat": 45.668194,
+"lng": 9.133631
+},
+{
+"nome": "Campore",
+"lat": 45.405186,
+"lng": 7.619997
+},
+{
+"nome": "Candelo",
+"lat": 45.547378,
+"lng": 8.100136
+},
+{
+"nome": "Candia Canavese",
+"lat": 45.330099,
+"lng": 7.891725
+},
+{
+"nome": "Candia Lomellina",
+"lat": 45.179826,
+"lng": 8.593154
+},
+{
+"nome": "Candiolo",
+"lat": 44.961106,
+"lng": 7.599018
+},
+{
+"nome": "Canegrate",
+"lat": 45.569338,
+"lng": 8.926718
+},
+{
+"nome": "Canelli",
+"lat": 44.714862,
+"lng": 8.288555
+},
+{
+"nome": "Canneto sull'Oglio",
+"lat": 45.150166,
+"lng": 10.371591
+},
+{
+"nome": "Cantalupo",
+"lat": 44.864848,
+"lng": 8.551376
+},
+{
+"nome": "Cantello-Gaggiolo",
+"lat": 45.837837,
+"lng": 8.907397
+},
+{
+"nome": "Cantù",
+"lat": 45.752374,
+"lng": 9.130048
+},
+{
+"nome": "Cantù-Cermenate",
+"lat": 45.716199,
+"lng": 9.099464
+},
+{
+"nome": "Canzo",
+"lat": 45.849035,
+"lng": 9.270341
+},
+{
+"nome": "Capo di Ponte",
+"lat": 46.031086,
+"lng": 10.346375
+},
+{
+"nome": "Capralba",
+"lat": 45.443523,
+"lng": 9.639993
+},
+{
+"nome": "Carate-Calò",
+"lat": 45.676393,
+"lng": 9.25213
+},
+{
+"nome": "Caravaggio",
+"lat": 45.491175,
+"lng": 9.637754
+},
+{
+"nome": "Carentino",
+"lat": 44.831291,
+"lng": 8.470452
+},
+{
+"nome": "Carimate",
+"lat": 45.697172,
+"lng": 9.107334
+},
+{
+"nome": "Carmagnola",
+"lat": 44.847046,
+"lng": 7.727808
+},
+{
+"nome": "Carnate-Usmate",
+"lat": 45.653183,
+"lng": 9.374913
+},
+{
+"nome": "Caronno Pertusella",
+"lat": 45.598106,
+"lng": 9.05795
+},
+{
+"nome": "Carpignano Sesia",
+"lat": 45.528944,
+"lng": 8.422894
+},
+{
+"nome": "Carugo-Giussano",
+"lat": 45.705801,
+"lng": 9.198814
+},
+{
+"nome": "Casalbuttano",
+"lat": 45.255437,
+"lng": 9.962195
+},
+{
+"nome": "Casale Monferrato",
+"lat": 45.133995,
+"lng": 8.460055
+},
+{
+"nome": "Casaleggio",
+"lat": 45.491308,
+"lng": 8.490326
+},
+{
+"nome": "Casaletto Vaprio",
+"lat": 45.408645,
+"lng": 9.631746
+},
+{
+"nome": "Casalmaggiore",
+"lat": 44.993133,
+"lng": 10.424952
+},
+{
+"nome": "Casalpusterlengo",
+"lat": 45.182389,
+"lng": 9.65361
+},
+{
+"nome": "Caselle Torinese",
+"lat": 45.17609,
+"lng": 7.644522
+},
+{
+"nome": "Casletto-Rogeno",
+"lat": 45.786163,
+"lng": 9.27543
+},
+{
+"nome": "Caslino al Piano",
+"lat": 45.711024,
+"lng": 9.040197
+},
+{
+"nome": "Caslino d'Erba",
+"lat": 45.835184,
+"lng": 9.232236
+},
+{
+"nome": "Casorate Sempione",
+"lat": 45.674991,
+"lng": 8.743915
+},
+{
+"nome": "Cassago-Nibionno-Bulciago",
+"lat": 45.746202,
+"lng": 9.279944
+},
+{
+"nome": "Cassano d’Adda",
+"lat": 45.514639,
+"lng": 9.512329
+},
+{
+"nome": "Cassine",
+"lat": 44.751495,
+"lng": 8.533449
+},
+{
+"nome": "Castagnole delle Lanze",
+"lat": 44.7489,
+"lng": 8.152233
+},
+{
+"nome": "Castano Primo",
+"lat": 45.55602,
+"lng": 8.772836
+},
+{
+"nome": "Casteggio",
+"lat": 45.017241,
+"lng": 9.124719
+},
+{
+"nome": "Castegnato",
+"lat": 45.566107,
+"lng": 10.118364
+},
+{
+"nome": "Castel d'Ario",
+"lat": 45.183532,
+"lng": 10.97536
+},
+{
+"nome": "Castellanza",
+"lat": 45.610561,
+"lng": 8.875487
+},
+{
+"nome": "Castellazzo-Casalcermelli",
+"lat": 44.843403,
+"lng": 8.589496
+},
+{
+"nome": "Castelleone",
+"lat": 45.301822,
+"lng": 9.767796
+},
+{
+"nome": "Castelletto Ticino",
+"lat": 45.710771,
+"lng": 8.638281
+},
+{
+"nome": "Castello d'Annone",
+"lat": 44.878741,
+"lng": 8.312672
+},
+{
+"nome": "Castellucchio",
+"lat": 45.144214,
+"lng": 10.647551
+},
+{
+"nome": "Castell’Alfero",
+"lat": 44.984262,
+"lng": 8.222157
+},
+{
+"nome": "Castelnuovo Belbo",
+"lat": 44.797583,
+"lng": 8.420448
+},
+{
+"nome": "Castelrosso",
+"lat": 45.201925,
+"lng": 7.932816
+},
+{
+"nome": "Castione Andevenno",
+"lat": 46.161622,
+"lng": 9.808056
+},
+{
+"nome": "Castronno",
+"lat": 45.745267,
+"lng": 8.810515
+},
+{
+"nome": "Cava Tigozzi",
+"lat": 45.156772,
+"lng": 9.955915
+},
+{
+"nome": "Cava-Carbonara",
+"lat": 45.147083,
+"lng": 9.07139
+},
+{
+"nome": "Cavagnolo-Brusasco",
+"lat": 45.153687,
+"lng": 8.047521
+},
+{
+"nome": "Cavallermaggiore",
+"lat": 44.708195,
+"lng": 7.691811
+},
+{
+"nome": "Cavaria-Oggiona-Jerago",
+"lat": 45.698146,
+"lng": 8.803692
+},
+{
+"nome": "Cazzago San Martino",
+"lat": 45.576418,
+"lng": 10.027542
+},
+{
+"nome": "Cedegolo",
+"lat": 46.07252,
+"lng": 10.350022
+},
+{
+"nome": "Centallo",
+"lat": 44.496325,
+"lng": 7.590996
+},
+{
+"nome": "Ceres",
+"lat": 45.311246,
+"lng": 7.389965
+},
+{
+"nome": "Ceriano Laghetto Parco delle Groane",
+"lat": 45.627226,
+"lng": 9.100074
+},
+{
+"nome": "Ceriano Laghetto-Solaro",
+"lat": 45.624898,
+"lng": 9.079382
+},
+{
+"nome": "Cernusco-Merate",
+"lat": 45.695023,
+"lng": 9.396928
+},
+{
+"nome": "Certosa di Pavia",
+"lat": 45.25654,
+"lng": 9.154245
+},
+{
+"nome": "Cesano Boscone",
+"lat": 45.430442,
+"lng": 9.091573
+},
+{
+"nome": "Cesano Maderno",
+"lat": 45.630728,
+"lng": 9.142079
+},
+{
+"nome": "Cesate",
+"lat": 45.590802,
+"lng": 9.066327
+},
+{
+"nome": "Ceto - Cerveno",
+"lat": 45.996915,
+"lng": 10.338911
+},
+{
+"nome": "Ceva",
+"lat": 44.389753,
+"lng": 8.031911
+},
+{
+"nome": "Chiari",
+"lat": 45.540078,
+"lng": 9.926505
+},
+{
+"nome": "Chiavenna",
+"lat": 46.319535,
+"lng": 9.405048
+},
+{
+"nome": "Chieri",
+"lat": 45.006154,
+"lng": 7.823346
+},
+{
+"nome": "Chignolo Po",
+"lat": 45.160807,
+"lng": 9.494186
+},
+{
+"nome": "Chiomonte",
+"lat": 45.120064,
+"lng": 6.988638
+},
+{
+"nome": "Chiuduno",
+"lat": 45.650549,
+"lng": 9.846688
+},
+{
+"nome": "Chiuro",
+"lat": 46.164565,
+"lng": 9.992354
+},
+{
+"nome": "Chiusano-Cossombrato",
+"lat": 44.984997,
+"lng": 8.128748
+},
+{
+"nome": "Chivasso",
+"lat": 45.193622,
+"lng": 7.8897
+},
+{
+"nome": "Ciriè",
+"lat": 45.230159,
+"lng": 7.602365
+},
+{
+"nome": "Cisano-Caprino Bergamasco",
+"lat": 45.739626,
+"lng": 9.474339
+},
+{
+"nome": "Cislago",
+"lat": 45.661048,
+"lng": 8.977648
+},
+{
+"nome": "Cittiglio",
+"lat": 45.892449,
+"lng": 8.667254
+},
+{
+"nome": "Civate",
+"lat": 45.831283,
+"lng": 9.352836
+},
+{
+"nome": "Cividate al Piano - Calcio",
+"lat": 45.532872,
+"lng": 9.841126
+},
+{
+"nome": "Cividate-Malegno",
+"lat": 45.943427,
+"lng": 10.268706
+},
+{
+"nome": "Coccaglio",
+"lat": 45.561056,
+"lng": 9.977413
+},
+{
+"nome": "Cocconato",
+"lat": 45.083859,
+"lng": 8.069692
+},
+{
+"nome": "Cocquio-Trevisago",
+"lat": 45.860152,
+"lng": 8.690025
+},
+{
+"nome": "Codogno",
+"lat": 45.154891,
+"lng": 9.701387
+},
+{
+"nome": "Cogno-Esine",
+"lat": 45.929524,
+"lng": 10.241103
+},
+{
+"nome": "Coimo",
+"lat": 46.126615,
+"lng": 8.398734
+},
+{
+"nome": "Colico",
+"lat": 46.137993,
+"lng": 9.375244
+},
+{
+"nome": "Colle Aperto",
+"lat": 45.706486,
+"lng": 9.657483
+},
+{
+"nome": "Collegno",
+"lat": 45.078869,
+"lng": 7.574196
+},
+{
+"nome": "Colmegna",
+"lat": 46.024738,
+"lng": 8.752129
+},
+{
+"nome": "Cologne",
+"lat": 45.576591,
+"lng": 9.935512
+},
+{
+"nome": "Como Camerlata",
+"lat": 45.784574,
+"lng": 9.079411
+},
+{
+"nome": "Como Camerlata",
+"lat": 45.783788,
+"lng": 9.080352
+},
+{
+"nome": "Como Nord Borghi",
+"lat": 45.804953,
+"lng": 9.09088
+},
+{
+"nome": "Como Nord Lago",
+"lat": 45.814116,
+"lng": 9.08409
+},
+{
+"nome": "Como San Giovanni",
+"lat": 45.809083,
+"lng": 9.07273
+},
+{
+"nome": "Condove - Chiusa San Michele",
+"lat": 45.106856,
+"lng": 7.316997
+},
+{
+"nome": "Corbetta-Santo Stefano Ticino",
+"lat": 45.481218,
+"lng": 8.918125
+},
+{
+"nome": "Cormano-Cusano Milanino",
+"lat": 45.545406,
+"lng": 9.17376
+},
+{
+"nome": "Corsico",
+"lat": 45.435879,
+"lng": 9.109242
+},
+{
+"nome": "Corteolona",
+"lat": 45.159574,
+"lng": 9.375499
+},
+{
+"nome": "Cosio-Traona",
+"lat": 46.135476,
+"lng": 9.525521
+},
+{
+"nome": "Cossato",
+"lat": 45.564222,
+"lng": 8.176014
+},
+{
+"nome": "Costa Masnaga",
+"lat": 45.763466,
+"lng": 9.284911
+},
+{
+"nome": "Costigliole Saluzzo",
+"lat": 44.569385,
+"lng": 7.482589
+},
+{
+"nome": "Costigliole d'Asti",
+"lat": 44.757551,
+"lng": 8.200825
+},
+{
+"nome": "Creggio",
+"lat": 46.124773,
+"lng": 8.324611
+},
+{
+"nome": "Crema",
+"lat": 45.366852,
+"lng": 9.694192
+},
+{
+"nome": "Cremona",
+"lat": 45.143248,
+"lng": 10.018241
+},
+{
+"nome": "Crescentino",
+"lat": 45.194152,
+"lng": 8.107183
+},
+{
+"nome": "Cressa-Fontaneto",
+"lat": 45.646266,
+"lng": 8.498271
+},
+{
+"nome": "Cucciago",
+"lat": 45.740812,
+"lng": 9.082107
+},
+{
+"nome": "Cuneo",
+"lat": 44.387948,
+"lng": 7.535891
+},
+{
+"nome": "Cuneo Gesso",
+"lat": 44.394261,
+"lng": 7.555901
+},
+{
+"nome": "Cunico-Scandeluzza",
+"lat": 45.036911,
+"lng": 8.109982
+},
+{
+"nome": "Cuorgnè",
+"lat": 45.388928,
+"lng": 7.654933
+},
+{
+"nome": "Cuzzago",
+"lat": 45.993844,
+"lng": 8.372765
+},
+{
+"nome": "Darfo-Corna",
+"lat": 45.884316,
+"lng": 10.181162
+},
+{
+"nome": "Delebio",
+"lat": 46.138553,
+"lng": 9.461215
+},
+{
+"nome": "Dervio",
+"lat": 46.077715,
+"lng": 9.306016
+},
+{
+"nome": "Desenzano del Garda-Sirmione",
+"lat": 45.462749,
+"lng": 10.536538
+},
+{
+"nome": "Desio",
+"lat": 45.6201,
+"lng": 9.218317
+},
+{
+"nome": "Domodossola",
+"lat": 46.115422,
+"lng": 8.296402
+},
+{
+"nome": "Domodossola SSIF",
+"lat": 46.114427,
+"lng": 8.297519
+},
+{
+"nome": "Dorio",
+"lat": 46.102866,
+"lng": 9.319325
+},
+{
+"nome": "Dormelletto",
+"lat": 45.723489,
+"lng": 8.5821
+},
+{
+"nome": "Dormelletto Paese",
+"lat": 45.730056,
+"lng": 8.574373
+},
+{
+"nome": "Druogno",
+"lat": 46.133146,
+"lng": 8.433807
+},
+{
+"nome": "Dubino",
+"lat": 46.172762,
+"lng": 9.432152
+},
+{
+"nome": "Eca - Nasagò",
+"lat": 44.160751,
+"lng": 7.96507
+},
+{
+"nome": "Edolo",
+"lat": 46.17699,
+"lng": 10.329406
+},
+{
+"nome": "Erba",
+"lat": 45.813086,
+"lng": 9.230067
+},
+{
+"nome": "Exilles",
+"lat": 45.089879,
+"lng": 6.927479
+},
+{
+"nome": "Fara Novarese",
+"lat": 45.550529,
+"lng": 8.458128
+},
+{
+"nome": "Favria-Oglianico",
+"lat": 45.336817,
+"lng": 7.690297
+},
+{
+"nome": "Feletto",
+"lat": 45.303693,
+"lng": 7.743698
+},
+{
+"nome": "Felizzano",
+"lat": 44.893452,
+"lng": 8.437105
+},
+{
+"nome": "Felonica Po",
+"lat": 44.971843,
+"lng": 11.338452
+},
+{
+"nome": "Ferno-Lonate Pozzolo",
+"lat": 45.608558,
+"lng": 8.755304
+},
+{
+"nome": "Ferrera Lomellina",
+"lat": 45.111878,
+"lng": 8.862809
+},
+{
+"nome": "Fino Mornasco",
+"lat": 45.746578,
+"lng": 9.04711
+},
+{
+"nome": "Fiumelatte",
+"lat": 45.999019,
+"lng": 9.292824
+},
+{
+"nome": "Folsogno-Dissimo",
+"lat": 46.134387,
+"lng": 8.557994
+},
+{
+"nome": "Fontanetto Po",
+"lat": 45.191296,
+"lng": 8.188716
+},
+{
+"nome": "Fossano",
+"lat": 44.550255,
+"lng": 7.718113
+},
+{
+"nome": "Frugarolo Bosco Marengo",
+"lat": 44.841577,
+"lng": 8.682586
+},
+{
+"nome": "Funghera",
+"lat": 45.270781,
+"lng": 7.451911
+},
+{
+"nome": "Gaggiano",
+"lat": 45.40873,
+"lng": 9.03113
+},
+{
+"nome": "Gagnone-Orcesco",
+"lat": 46.128793,
+"lng": 8.41903
+},
+{
+"nome": "Gallarate",
+"lat": 45.659624,
+"lng": 8.798257
+},
+{
+"nome": "Galliate",
+"lat": 45.481114,
+"lng": 8.691317
+},
+{
+"nome": "Galliate Parco del Ticino",
+"lat": 45.506281,
+"lng": 8.71788
+},
+{
+"nome": "Gambolò-Remondò",
+"lat": 45.235305,
+"lng": 8.79973
+},
+{
+"nome": "Garbagna",
+"lat": 45.385576,
+"lng": 8.666382
+},
+{
+"nome": "Garbagnate Milanese",
+"lat": 45.580212,
+"lng": 9.080379
+},
+{
+"nome": "Garbagnate Parco delle Groane",
+"lat": 45.571113,
+"lng": 9.090921
+},
+{
+"nome": "Garessio",
+"lat": 44.200561,
+"lng": 8.01656
+},
+{
+"nome": "Garlasco",
+"lat": 45.198954,
+"lng": 8.926927
+},
+{
+"nome": "Gavirate",
+"lat": 45.845686,
+"lng": 8.714583
+},
+{
+"nome": "Gavirate Verbano",
+"lat": 45.851305,
+"lng": 8.706298
+},
+{
+"nome": "Gazzada-Schianno-Morazzone",
+"lat": 45.77861,
+"lng": 8.824855
+},
+{
+"nome": "Gazzo di Bigarello",
+"lat": 45.176752,
+"lng": 10.893965
+},
+{
+"nome": "Gazzo-Pieve San Giacomo",
+"lat": 45.13709,
+"lng": 10.190011
+},
+{
+"nome": "Gemonio",
+"lat": 45.877752,
+"lng": 8.673776
+},
+{
+"nome": "Gerenzano-Turate",
+"lat": 45.645498,
+"lng": 9.001718
+},
+{
+"nome": "Germagnano",
+"lat": 45.262321,
+"lng": 7.469811
+},
+{
+"nome": "Ghedi",
+"lat": 45.409382,
+"lng": 10.280474
+},
+{
+"nome": "Ghemme",
+"lat": 45.595439,
+"lng": 8.41769
+},
+{
+"nome": "Giarole",
+"lat": 45.056128,
+"lng": 8.560982
+},
+{
+"nome": "Gonzaga-Reggiolo",
+"lat": 44.939301,
+"lng": 10.81572
+},
+{
+"nome": "Gozzano",
+"lat": 45.744529,
+"lng": 8.440898
+},
+{
+"nome": "Grandate-Breccia",
+"lat": 45.781369,
+"lng": 9.055866
+},
+{
+"nome": "Grandate-Breccia",
+"lat": 45.781431,
+"lng": 9.055781
+},
+{
+"nome": "Gravellona Toce",
+"lat": 45.934083,
+"lng": 8.428429
+},
+{
+"nome": "Grignasco",
+"lat": 45.682831,
+"lng": 8.33367
+},
+{
+"nome": "Gropello Cairoli",
+"lat": 45.173136,
+"lng": 8.991682
+},
+{
+"nome": "Grugliasco",
+"lat": 45.068137,
+"lng": 7.599344
+},
+{
+"nome": "Grumello del Monte",
+"lat": 45.634477,
+"lng": 9.862512
+},
+{
+"nome": "Induno Olona",
+"lat": 45.846867,
+"lng": 8.838444
+},
+{
+"nome": "Inverigo",
+"lat": 45.740406,
+"lng": 9.22439
+},
+{
+"nome": "Iselle di Trasquera",
+"lat": 46.207087,
+"lng": 8.207048
+},
+{
+"nome": "Iseo",
+"lat": 45.656557,
+"lng": 10.050035
+},
+{
+"nome": "Isola d'Asti",
+"lat": 44.830553,
+"lng": 8.175248
+},
+{
+"nome": "Ivrea",
+"lat": 45.46146,
+"lng": 7.876326
+},
+{
+"nome": "La Botta",
+"lat": 45.84032,
+"lng": 9.656875
+},
+{
+"nome": "Lambrinia",
+"lat": 45.164324,
+"lng": 9.52739
+},
+{
+"nome": "Lambrugo-Lurago d'Erba",
+"lat": 45.761621,
+"lng": 9.238606
+},
+{
+"nome": "Lanzo Torinese",
+"lat": 45.272942,
+"lng": 7.480698
+},
+{
+"nome": "Lauriano",
+"lat": 45.160772,
+"lng": 7.998537
+},
+{
+"nome": "Laveno Mombello Lago",
+"lat": 45.908345,
+"lng": 8.618709
+},
+{
+"nome": "Laveno-Mombello",
+"lat": 45.903259,
+"lng": 8.62443
+},
+{
+"nome": "Lecco",
+"lat": 45.856365,
+"lng": 9.393378
+},
+{
+"nome": "Lecco Maggianico",
+"lat": 45.830876,
+"lng": 9.412138
+},
+{
+"nome": "Leggiuno-Monvalle",
+"lat": 45.867383,
+"lng": 8.629496
+},
+{
+"nome": "Legnano",
+"lat": 45.593693,
+"lng": 8.910857
+},
+{
+"nome": "Lesa",
+"lat": 45.825617,
+"lng": 8.558913
+},
+{
+"nome": "Lesegno",
+"lat": 44.385868,
+"lng": 7.942776
+},
+{
+"nome": "Lesmo",
+"lat": 45.644655,
+"lng": 9.309285
+},
+{
+"nome": "Levata",
+"lat": 45.123644,
+"lng": 10.760668
+},
+{
+"nome": "Levate",
+"lat": 45.625295,
+"lng": 9.628986
+},
+{
+"nome": "Lierna",
+"lat": 45.960918,
+"lng": 9.303017
+},
+{
+"nome": "Limone Piemonte",
+"lat": 44.203655,
+"lng": 7.577666
+},
+{
+"nome": "Lissone-Muggiò",
+"lat": 45.606077,
+"lng": 9.235462
+},
+{
+"nome": "Livorno Ferraris",
+"lat": 45.283341,
+"lng": 8.073614
+},
+{
+"nome": "Locate Triulzi",
+"lat": 45.359682,
+"lng": 9.221496
+},
+{
+"nome": "Locate Varesino-Carbonate",
+"lat": 45.69,
+"lng": 8.935999
+},
+{
+"nome": "Lodi",
+"lat": 45.309211,
+"lng": 9.497695
+},
+{
+"nome": "Lomazzo",
+"lat": 45.698803,
+"lng": 9.036178
+},
+{
+"nome": "Lomello",
+"lat": 45.117277,
+"lng": 8.79913
+},
+{
+"nome": "Lonato",
+"lat": 45.457311,
+"lng": 10.486747
+},
+{
+"nome": "Losa",
+"lat": 45.283264,
+"lng": 7.418683
+},
+{
+"nome": "Luino",
+"lat": 45.996864,
+"lng": 8.737368
+},
+{
+"nome": "Maccagno",
+"lat": 46.043263,
+"lng": 8.737612
+},
+{
+"nome": "Macherio-Canonica",
+"lat": 45.645564,
+"lng": 9.286896
+},
+{
+"nome": "Macherio-Sovico",
+"lat": 45.64241,
+"lng": 9.26679
+},
+{
+"nome": "Madignano",
+"lat": 45.343577,
+"lng": 9.730478
+},
+{
+"nome": "Magenta",
+"lat": 45.468085,
+"lng": 8.880705
+},
+{
+"nome": "Magliano Crava-Morozzo",
+"lat": 44.445177,
+"lng": 7.777576
+},
+{
+"nome": "Magnacavallo",
+"lat": 45.002399,
+"lng": 11.182313
+},
+{
+"nome": "Maleo",
+"lat": 45.170099,
+"lng": 9.755293
+},
+{
+"nome": "Malesco",
+"lat": 46.129115,
+"lng": 8.499043
+},
+{
+"nome": "Malnate",
+"lat": 45.795386,
+"lng": 8.878203
+},
+{
+"nome": "Malnate Olona",
+"lat": 45.799639,
+"lng": 8.871189
+},
+{
+"nome": "Malonno",
+"lat": 46.118774,
+"lng": 10.316761
+},
+{
+"nome": "Malpensa Aeroporto T1",
+"lat": 45.627153,
+"lng": 8.711253
+},
+{
+"nome": "Malpensa Aeroporto T2",
+"lat": 45.650635,
+"lng": 8.721936
+},
+{
+"nome": "Mandello del Lario",
+"lat": 45.915184,
+"lng": 9.322027
+},
+{
+"nome": "Manerbio",
+"lat": 45.357144,
+"lng": 10.132369
+},
+{
+"nome": "Manta",
+"lat": 44.614206,
+"lng": 7.491015
+},
+{
+"nome": "Mantova",
+"lat": 45.158651,
+"lng": 10.783302
+},
+{
+"nome": "Mantova Frassine",
+"lat": 45.15059,
+"lng": 10.831032
+},
+{
+"nome": "Marano Ticino",
+"lat": 45.629549,
+"lng": 8.626302
+},
+{
+"nome": "Marcaria",
+"lat": 45.124447,
+"lng": 10.533385
+},
+{
+"nome": "Margarita",
+"lat": 44.380105,
+"lng": 7.685763
+},
+{
+"nome": "Mariano Comense",
+"lat": 45.693605,
+"lng": 9.181418
+},
+{
+"nome": "Marone",
+"lat": 46.1231,
+"lng": 8.377376
+},
+{
+"nome": "Marone-Zone",
+"lat": 45.738384,
+"lng": 10.093366
+},
+{
+"nome": "Masera",
+"lat": 46.13203,
+"lng": 8.323944
+},
+{
+"nome": "Mathi",
+"lat": 45.255611,
+"lng": 7.541003
+},
+{
+"nome": "Meana",
+"lat": 45.124522,
+"lng": 7.059796
+},
+{
+"nome": "Meda",
+"lat": 45.662401,
+"lng": 9.15887
+},
+{
+"nome": "Mede",
+"lat": 45.095092,
+"lng": 8.74251
+},
+{
+"nome": "Meina",
+"lat": 45.794448,
+"lng": 8.535641
+},
+{
+"nome": "Melegnano",
+"lat": 45.356516,
+"lng": 9.319371
+},
+{
+"nome": "Melzo",
+"lat": 45.502114,
+"lng": 9.419091
+},
+{
+"nome": "Merana",
+"lat": 44.519321,
+"lng": 8.298338
+},
+{
+"nome": "Mercenasco",
+"lat": 45.353431,
+"lng": 7.88638
+},
+{
+"nome": "Mergozzo",
+"lat": 45.96151,
+"lng": 8.441061
+},
+{
+"nome": "Merone",
+"lat": 45.780332,
+"lng": 9.243422
+},
+{
+"nome": "Mezzenile",
+"lat": 45.295786,
+"lng": 7.399047
+},
+{
+"nome": "Milano Affori",
+"lat": 45.521301,
+"lng": 9.1674
+},
+{
+"nome": "Milano Bovisa Politecnico",
+"lat": 45.502177,
+"lng": 9.159302
+},
+{
+"nome": "Milano Bruzzano Parco Nord",
+"lat": 45.533236,
+"lng": 9.172708
+},
+{
+"nome": "Milano Cadorna",
+"lat": 45.468405,
+"lng": 9.175523
+},
+{
+"nome": "Milano Centrale",
+"lat": 45.485879,
+"lng": 9.204262
+},
+{
+"nome": "Milano Certosa",
+"lat": 45.506783,
+"lng": 9.136257
+},
+{
+"nome": "Milano Dateo",
+"lat": 45.467266,
+"lng": 9.21737
+},
+{
+"nome": "Milano Domodossola",
+"lat": 45.480865,
+"lng": 9.162237
+},
+{
+"nome": "Milano Forlanini",
+"lat": 45.46456,
+"lng": 9.236853
+},
+{
+"nome": "Milano Greco Pirelli",
+"lat": 45.512889,
+"lng": 9.214188
+},
+{
+"nome": "Milano Lambrate",
+"lat": 45.485475,
+"lng": 9.237686
+},
+{
+"nome": "Milano Lancetti",
+"lat": 45.493595,
+"lng": 9.177092
+},
+{
+"nome": "Milano Porta Garibaldi (passante)",
+"lat": 45.484044,
+"lng": 9.186642
+},
+{
+"nome": "Milano Porta Garibaldi (superficie)",
+"lat": 45.484561,
+"lng": 9.187344
+},
+{
+"nome": "Milano Porta Venezia",
+"lat": 45.475792,
+"lng": 9.208742
+},
+{
+"nome": "Milano Porta Vittoria",
+"lat": 45.4595,
+"lng": 9.223875
+},
+{
+"nome": "Milano Quarto Oggiaro",
+"lat": 45.519196,
+"lng": 9.145639
+},
+{
+"nome": "Milano Repubblica",
+"lat": 45.480374,
+"lng": 9.198845
+},
+{
+"nome": "Milano Rogoredo",
+"lat": 45.433595,
+"lng": 9.238601
+},
+{
+"nome": "Milano Romolo",
+"lat": 45.443268,
+"lng": 9.16785
+},
+{
+"nome": "Milano San Cristoforo",
+"lat": 45.44257,
+"lng": 9.13012
+},
+{
+"nome": "Milano Scalo Romana",
+"lat": 45.445879,
+"lng": 9.213157
+},
+{
+"nome": "Milano Tibaldi",
+"lat": 45.444161,
+"lng": 9.185566
+},
+{
+"nome": "Milano Villapizzone",
+"lat": 45.502013,
+"lng": 9.150981
+},
+{
+"nome": "Miradolo Terme",
+"lat": 45.16196,
+"lng": 9.449895
+},
+{
+"nome": "Moiana",
+"lat": 45.787193,
+"lng": 9.25579
+},
+{
+"nome": "Molare",
+"lat": 44.621869,
+"lng": 8.609923
+},
+{
+"nome": "Molteno",
+"lat": 45.780965,
+"lng": 9.301719
+},
+{
+"nome": "Mombaldone-Roccaverano",
+"lat": 44.569867,
+"lng": 8.332634
+},
+{
+"nome": "Mombaruzzo",
+"lat": 44.76253,
+"lng": 8.441107
+},
+{
+"nome": "Momo",
+"lat": 45.574721,
+"lng": 8.556864
+},
+{
+"nome": "Moncalieri",
+"lat": 44.99822,
+"lng": 7.678264
+},
+{
+"nome": "Moncalieri Sangone",
+"lat": 45.00041,
+"lng": 7.66798
+},
+{
+"nome": "Moncalvo",
+"lat": 45.059446,
+"lng": 8.261782
+},
+{
+"nome": "Mondovì",
+"lat": 44.398353,
+"lng": 7.816147
+},
+{
+"nome": "Mongardino",
+"lat": 44.841707,
+"lng": 8.207513
+},
+{
+"nome": "Montanaro",
+"lat": 45.232702,
+"lng": 7.858316
+},
+{
+"nome": "Montechiaro d'Asti",
+"lat": 44.999824,
+"lng": 8.109803
+},
+{
+"nome": "Montechiaro-Denice",
+"lat": 44.600807,
+"lng": 8.352244
+},
+{
+"nome": "Montegrosso",
+"lat": 44.818635,
+"lng": 8.23928
+},
+{
+"nome": "Montello-Gorlago",
+"lat": 45.670122,
+"lng": 9.808585
+},
+{
+"nome": "Monteu da Po",
+"lat": 45.158434,
+"lng": 8.01927
+},
+{
+"nome": "Monticello d'Alba",
+"lat": 44.703818,
+"lng": 7.964963
+},
+{
+"nome": "Montiglio-Murisengo",
+"lat": 45.067624,
+"lng": 8.10687
+},
+{
+"nome": "Montirone",
+"lat": 45.451303,
+"lng": 10.239368
+},
+{
+"nome": "Monza",
+"lat": 45.577777,
+"lng": 9.272821
+},
+{
+"nome": "Monza Sobborghi",
+"lat": 45.581876,
+"lng": 9.284486
+},
+{
+"nome": "Morano sul Po",
+"lat": 45.170697,
+"lng": 8.366177
+},
+{
+"nome": "Morbegno",
+"lat": 46.136583,
+"lng": 9.568726
+},
+{
+"nome": "Morengo-Bariano",
+"lat": 45.521619,
+"lng": 9.703228
+},
+{
+"nome": "Mornago-Cimbro",
+"lat": 45.729771,
+"lng": 8.734253
+},
+{
+"nome": "Morosolo-Casciago",
+"lat": 45.826615,
+"lng": 8.777164
+},
+{
+"nome": "Mortara",
+"lat": 45.25211,
+"lng": 8.732126
+},
+{
+"nome": "Motta San Damiano",
+"lat": 45.178252,
+"lng": 9.219935
+},
+{
+"nome": "Motta di Costigliole",
+"lat": 44.808694,
+"lng": 8.147654
+},
+{
+"nome": "Mozzate",
+"lat": 45.677742,
+"lng": 8.955074
+},
+{
+"nome": "Mussotto",
+"lat": 44.713404,
+"lng": 8.016747
+},
+{
+"nome": "Neive",
+"lat": 44.722842,
+"lng": 8.120131
+},
+{
+"nome": "Nibbia",
+"lat": 45.481404,
+"lng": 8.558056
+},
+{
+"nome": "Nichelino",
+"lat": 44.991404,
+"lng": 7.642054
+},
+{
+"nome": "Nicorvo",
+"lat": 45.275598,
+"lng": 8.671293
+},
+{
+"nome": "Nizza Monferrato",
+"lat": 44.773044,
+"lng": 8.361124
+},
+{
+"nome": "Nole",
+"lat": 45.241365,
+"lng": 7.571557
+},
+{
+"nome": "None",
+"lat": 44.937967,
+"lng": 7.54004
+},
+{
+"nome": "Novara",
+"lat": 45.451147,
+"lng": 8.624642
+},
+{
+"nome": "Novara Nord",
+"lat": 45.452335,
+"lng": 8.626973
+},
+{
+"nome": "Novate Mezzola",
+"lat": 46.216701,
+"lng": 9.446571
+},
+{
+"nome": "Novate Milanese",
+"lat": 45.532949,
+"lng": 9.132452
+},
+{
+"nome": "Novi Ligure",
+"lat": 44.762487,
+"lng": 8.787448
+},
+{
+"nome": "Nucetto",
+"lat": 44.338832,
+"lng": 8.061349
+},
+{
+"nome": "Oggiono",
+"lat": 45.788966,
+"lng": 9.337464
+},
+{
+"nome": "Olcio",
+"lat": 45.938004,
+"lng": 9.313888
+},
+{
+"nome": "Oleggio",
+"lat": 45.598054,
+"lng": 8.63272
+},
+{
+"nome": "Olevano",
+"lat": 45.212119,
+"lng": 8.712006
+},
+{
+"nome": "Olgiate-Calco-Brivio",
+"lat": 45.729186,
+"lng": 9.403658
+},
+{
+"nome": "Olmeneta",
+"lat": 45.231189,
+"lng": 10.032012
+},
+{
+"nome": "Omegna",
+"lat": 45.87182,
+"lng": 8.413355
+},
+{
+"nome": "Omegna Crusinallo",
+"lat": 45.898144,
+"lng": 8.414018
+},
+{
+"nome": "Orio Litta",
+"lat": 45.166662,
+"lng": 9.550582
+},
+{
+"nome": "Ormea",
+"lat": 44.150162,
+"lng": 7.914191
+},
+{
+"nome": "Ornavasso",
+"lat": 45.970278,
+"lng": 8.415904
+},
+{
+"nome": "Orta-Miasino",
+"lat": 45.795826,
+"lng": 8.421412
+},
+{
+"nome": "Osnago",
+"lat": 45.678673,
+"lng": 9.387027
+},
+{
+"nome": "Ospedaletto Lodigiano",
+"lat": 45.169308,
+"lng": 9.575192
+},
+{
+"nome": "Ospitaletto Mantovano",
+"lat": 45.129807,
+"lng": 10.604539
+},
+{
+"nome": "Ospitaletto-Travagliato",
+"lat": 45.546012,
+"lng": 10.074379
+},
+{
+"nome": "Ostiglia",
+"lat": 45.079091,
+"lng": 11.139503
+},
+{
+"nome": "Oulx - Cesana - Claviere - Sestriere",
+"lat": 45.038731,
+"lng": 6.831411
+},
+{
+"nome": "Ovada",
+"lat": 44.630601,
+"lng": 8.632499
+},
+{
+"nome": "Ovada Nord",
+"lat": 44.646606,
+"lng": 8.644592
+},
+{
+"nome": "Oviglio",
+"lat": 44.859713,
+"lng": 8.495236
+},
+{
+"nome": "Paderno Dugnano",
+"lat": 45.564977,
+"lng": 9.161297
+},
+{
+"nome": "Paderno Franciacorta",
+"lat": 45.586771,
+"lng": 10.087089
+},
+{
+"nome": "Paderno-Robbiate",
+"lat": 45.678373,
+"lng": 9.439185
+},
+{
+"nome": "Palazzolo Milanese",
+"lat": 45.581064,
+"lng": 9.156679
+},
+{
+"nome": "Palazzolo Vercellese",
+"lat": 45.189017,
+"lng": 8.23283
+},
+{
+"nome": "Palazzolo sull'Oglio",
+"lat": 45.602276,
+"lng": 9.895238
+},
+{
+"nome": "Palestro",
+"lat": 45.307238,
+"lng": 8.534518
+},
+{
+"nome": "Pallanzeno",
+"lat": 46.043591,
+"lng": 8.26057
+},
+{
+"nome": "Parabiago",
+"lat": 45.552604,
+"lng": 8.94649
+},
+{
+"nome": "Paradiso",
+"lat": 45.840011,
+"lng": 9.660564
+},
+{
+"nome": "Paratico-Sarnico",
+"lat": 45.664799,
+"lng": 9.954015
+},
+{
+"nome": "Parona Lomellina",
+"lat": 45.279256,
+"lng": 8.777913
+},
+{
+"nome": "Passirano",
+"lat": 45.59025,
+"lng": 10.063595
+},
+{
+"nome": "Pavia",
+"lat": 45.188796,
+"lng": 9.144903
+},
+{
+"nome": "Pavia Porta Garibaldi",
+"lat": 45.184231,
+"lng": 9.166711
+},
+{
+"nome": "Pegognaga",
+"lat": 45.00033,
+"lng": 10.853781
+},
+{
+"nome": "Penango",
+"lat": 45.032244,
+"lng": 8.235134
+},
+{
+"nome": "Pessinetto",
+"lat": 45.289449,
+"lng": 7.402828
+},
+{
+"nome": "Pessione",
+"lat": 44.96519,
+"lng": 7.841371
+},
+{
+"nome": "Pettenasco",
+"lat": 45.820502,
+"lng": 8.406765
+},
+{
+"nome": "Piadena",
+"lat": 45.127432,
+"lng": 10.370244
+},
+{
+"nome": "Pian di Borno",
+"lat": 45.915894,
+"lng": 10.221491
+},
+{
+"nome": "Piancamuno - Gratacasolo",
+"lat": 45.840043,
+"lng": 10.138801
+},
+{
+"nome": "Pianfei",
+"lat": 44.385202,
+"lng": 7.717146
+},
+{
+"nome": "Piedimulera",
+"lat": 46.024348,
+"lng": 8.261071
+},
+{
+"nome": "Pieve Albignola",
+"lat": 45.11621,
+"lng": 8.959756
+},
+{
+"nome": "Pieve Emanuele",
+"lat": 45.33963,
+"lng": 9.203338
+},
+{
+"nome": "Pieve Vergonte",
+"lat": 46.009687,
+"lng": 8.276302
+},
+{
+"nome": "Pievetta",
+"lat": 44.262657,
+"lng": 8.026136
+},
+{
+"nome": "Pilzone",
+"lat": 45.674594,
+"lng": 10.079446
+},
+{
+"nome": "Pinarolo Po",
+"lat": 45.073441,
+"lng": 9.170278
+},
+{
+"nome": "Pinerolo",
+"lat": 44.887766,
+"lng": 7.337536
+},
+{
+"nome": "Pinerolo Olimpica",
+"lat": 44.891375,
+"lng": 7.347535
+},
+{
+"nome": "Pino-Tronzano",
+"lat": 46.098659,
+"lng": 8.737048
+},
+{
+"nome": "Pioltello-Limito",
+"lat": 45.485877,
+"lng": 9.328218
+},
+{
+"nome": "Piona",
+"lat": 46.124756,
+"lng": 9.350585
+},
+{
+"nome": "Piscina di Pinerolo",
+"lat": 44.921812,
+"lng": 7.425598
+},
+{
+"nome": "Pisogne",
+"lat": 45.806574,
+"lng": 10.10577
+},
+{
+"nome": "Pizzale-Lungavilla",
+"lat": 45.049806,
+"lng": 9.069016
+},
+{
+"nome": "Pizzighettone",
+"lat": 45.181768,
+"lng": 9.776891
+},
+{
+"nome": "Pocapaglia",
+"lat": 44.701137,
+"lng": 7.892532
+},
+{
+"nome": "Poggio Rusco",
+"lat": 44.981815,
+"lng": 11.124443
+},
+{
+"nome": "Poggiridenti-Tresivio-Piateda",
+"lat": 46.166881,
+"lng": 9.933893
+},
+{
+"nome": "Pogliola",
+"lat": 44.399773,
+"lng": 7.750602
+},
+{
+"nome": "Pombia",
+"lat": 45.649518,
+"lng": 8.637053
+},
+{
+"nome": "Pont Canavese",
+"lat": 45.420236,
+"lng": 7.604974
+},
+{
+"nome": "Ponte San Marco - Calcinato",
+"lat": 45.473824,
+"lng": 10.409044
+},
+{
+"nome": "Ponte San Pietro",
+"lat": 45.699124,
+"lng": 9.584382
+},
+{
+"nome": "Ponte d'Adda",
+"lat": 45.184345,
+"lng": 9.790914
+},
+{
+"nome": "Ponte in Valtellina",
+"lat": 46.162727,
+"lng": 9.975787
+},
+{
+"nome": "Pontecurone",
+"lat": 44.961945,
+"lng": 8.930011
+},
+{
+"nome": "Pontelambro-Castelmarte",
+"lat": 45.829189,
+"lng": 9.225603
+},
+{
+"nome": "Ponti",
+"lat": 44.629925,
+"lng": 8.365172
+},
+{
+"nome": "Pontida",
+"lat": 45.730142,
+"lng": 9.511831
+},
+{
+"nome": "Ponzana",
+"lat": 45.402684,
+"lng": 8.522737
+},
+{
+"nome": "Portichetto-Luisago",
+"lat": 45.759291,
+"lng": 9.050367
+},
+{
+"nome": "Porto Ceresio",
+"lat": 45.903717,
+"lng": 8.900481
+},
+{
+"nome": "Porto Valtravaglia",
+"lat": 45.958373,
+"lng": 8.674055
+},
+{
+"nome": "Pozzolo Formigaro",
+"lat": 44.797549,
+"lng": 8.782668
+},
+{
+"nome": "Pozzuolo Martesana",
+"lat": 45.508595,
+"lng": 9.45642
+},
+{
+"nome": "Prasco Cremolino",
+"lat": 44.648797,
+"lng": 8.549917
+},
+{
+"nome": "Prata Camportaccio",
+"lat": 46.307778,
+"lng": 9.397725
+},
+{
+"nome": "Prato Sesia",
+"lat": 45.646449,
+"lng": 8.370449
+},
+{
+"nome": "Predosa",
+"lat": 44.750999,
+"lng": 8.651205
+},
+{
+"nome": "Preglia",
+"lat": 46.145495,
+"lng": 8.292875
+},
+{
+"nome": "Pregnana Milanese",
+"lat": 45.510141,
+"lng": 9.002772
+},
+{
+"nome": "Premosello-Chiovenda",
+"lat": 46.002475,
+"lng": 8.327176
+},
+{
+"nome": "Prestinone",
+"lat": 46.133082,
+"lng": 8.479655
+},
+{
+"nome": "Priola",
+"lat": 44.248665,
+"lng": 8.023378
+},
+{
+"nome": "Provaglio-Timoline",
+"lat": 45.635096,
+"lng": 10.035351
+},
+{
+"nome": "Quarona",
+"lat": 45.763518,
+"lng": 8.266591
+},
+{
+"nome": "Quistello",
+"lat": 45.002375,
+"lng": 10.982065
+},
+{
+"nome": "Racconigi",
+"lat": 44.771209,
+"lng": 7.685515
+},
+{
+"nome": "Re",
+"lat": 46.127361,
+"lng": 8.539097
+},
+{
+"nome": "Remedello Sopra",
+"lat": 45.278436,
+"lng": 10.379136
+},
+{
+"nome": "Remedello Sotto",
+"lat": 45.257425,
+"lng": 10.388359
+},
+{
+"nome": "Renate-Veduggio",
+"lat": 45.72838,
+"lng": 9.279961
+},
+{
+"nome": "Rescaldina",
+"lat": 45.622314,
+"lng": 8.946662
+},
+{
+"nome": "Rho",
+"lat": 45.524102,
+"lng": 9.043565
+},
+{
+"nome": "Rho Fiera",
+"lat": 45.521172,
+"lng": 9.088472
+},
+{
+"nome": "Ribellasca",
+"lat": 46.154359,
+"lng": 8.602071
+},
+{
+"nome": "Rigoroso",
+"lat": 44.671559,
+"lng": 8.896335
+},
+{
+"nome": "Rivalta Scrivia",
+"lat": 44.854111,
+"lng": 8.810087
+},
+{
+"nome": "Rivarolo Canavese",
+"lat": 45.328472,
+"lng": 7.726191
+},
+{
+"nome": "Robbio",
+"lat": 45.293573,
+"lng": 8.597063
+},
+{
+"nome": "Robecco-Pontevico",
+"lat": 45.266209,
+"lng": 10.078737
+},
+{
+"nome": "Robilante",
+"lat": 44.296407,
+"lng": 7.510822
+},
+{
+"nome": "Roccadebaldi",
+"lat": 44.410467,
+"lng": 7.780483
+},
+{
+"nome": "Roccagrimalda",
+"lat": 44.675223,
+"lng": 8.656134
+},
+{
+"nome": "Roccavione",
+"lat": 44.314441,
+"lng": 7.485269
+},
+{
+"nome": "Rocchetta Tanaro-Cerro",
+"lat": 44.875516,
+"lng": 8.351567
+},
+{
+"nome": "Rodallo",
+"lat": 45.278717,
+"lng": 7.878003
+},
+{
+"nome": "Rodero-Valmorea",
+"lat": 45.819865,
+"lng": 8.924221
+},
+{
+"nome": "Romagnano Sesia",
+"lat": 45.629986,
+"lng": 8.384664
+},
+{
+"nome": "Romano",
+"lat": 45.523816,
+"lng": 9.753531
+},
+{
+"nome": "Romanore",
+"lat": 45.063874,
+"lng": 10.751234
+},
+{
+"nome": "Rosta",
+"lat": 45.078208,
+"lng": 7.461668
+},
+{
+"nome": "Rovasenda",
+"lat": 45.537305,
+"lng": 8.317383
+},
+{
+"nome": "Rovato",
+"lat": 45.552072,
+"lng": 10.001285
+},
+{
+"nome": "Rovato Centro",
+"lat": 45.565812,
+"lng": 10.005953
+},
+{
+"nome": "Rovato FN",
+"lat": 45.553047,
+"lng": 10.00178
+},
+{
+"nome": "Rovellasca-Manera",
+"lat": 45.665714,
+"lng": 9.038323
+},
+{
+"nome": "Rovello Porro",
+"lat": 45.651048,
+"lng": 9.036277
+},
+{
+"nome": "Roverbella",
+"lat": 45.252611,
+"lng": 10.796614
+},
+{
+"nome": "S. Benigno Canavese",
+"lat": 45.218462,
+"lng": 7.782134
+},
+{
+"nome": "Sairano",
+"lat": 45.138814,
+"lng": 9.046962
+},
+{
+"nome": "Sairano-Zinasco",
+"lat": 45.133701,
+"lng": 9.03016
+},
+{
+"nome": "Sala Al Barro-Galbiate",
+"lat": 45.821113,
+"lng": 9.359212
+},
+{
+"nome": "Salassa - San Ponso",
+"lat": 45.350928,
+"lng": 7.678961
+},
+{
+"nome": "Salbertrand",
+"lat": 45.073317,
+"lng": 6.887315
+},
+{
+"nome": "Sale Langhe",
+"lat": 44.392468,
+"lng": 8.077389
+},
+{
+"nome": "Sale Marasino",
+"lat": 45.712804,
+"lng": 10.111705
+},
+{
+"nome": "Saliceto",
+"lat": 44.404543,
+"lng": 8.172781
+},
+{
+"nome": "Saluggia",
+"lat": 45.234411,
+"lng": 8.017147
+},
+{
+"nome": "Salussola",
+"lat": 45.445157,
+"lng": 8.114783
+},
+{
+"nome": "Saluzzo",
+"lat": 44.643065,
+"lng": 7.498561
+},
+{
+"nome": "Samolaco",
+"lat": 46.246422,
+"lng": 9.423645
+},
+{
+"nome": "San Benedetto Po",
+"lat": 45.036319,
+"lng": 10.926512
+},
+{
+"nome": "San Cassiano Valchiavenna",
+"lat": 46.273961,
+"lng": 9.397918
+},
+{
+"nome": "San Damiano d'Asti",
+"lat": 44.8789,
+"lng": 8.126059
+},
+{
+"nome": "San Donato Milanese",
+"lat": 45.418503,
+"lng": 9.253189
+},
+{
+"nome": "San Germano Vercellese",
+"lat": 45.353596,
+"lng": 8.249929
+},
+{
+"nome": "San Giacomo",
+"lat": 44.687739,
+"lng": 8.66316
+},
+{
+"nome": "San Giacomo di Teglio",
+"lat": 46.159788,
+"lng": 10.027522
+},
+{
+"nome": "San Giorgio Casale",
+"lat": 45.101452,
+"lng": 8.412329
+},
+{
+"nome": "San Giovanni in Croce",
+"lat": 45.07569,
+"lng": 10.377444
+},
+{
+"nome": "San Giuliano Milanese",
+"lat": 45.391313,
+"lng": 9.286544
+},
+{
+"nome": "San Giuliano Piemonte",
+"lat": 44.890439,
+"lng": 8.760982
+},
+{
+"nome": "San Martino Siccomario-Cava Manara",
+"lat": 45.144916,
+"lng": 9.115285
+},
+{
+"nome": "San Maurizio Canavese",
+"lat": 45.216513,
+"lng": 7.630357
+},
+{
+"nome": "San Michele in Bosco",
+"lat": 45.12242,
+"lng": 10.57355
+},
+{
+"nome": "San Paolo Solbrito",
+"lat": 44.951745,
+"lng": 7.975749
+},
+{
+"nome": "San Pietro Berbenno",
+"lat": 46.161204,
+"lng": 9.740517
+},
+{
+"nome": "San Rocco Mantovano",
+"lat": 44.997031,
+"lng": 11.017469
+},
+{
+"nome": "San Sebastiano Po",
+"lat": 45.167121,
+"lng": 7.95375
+},
+{
+"nome": "San Vigilio",
+"lat": 45.708353,
+"lng": 9.650709
+},
+{
+"nome": "San Zeno-Folzano",
+"lat": 45.491549,
+"lng": 10.211735
+},
+{
+"nome": "San Zenone al Lambro",
+"lat": 45.337839,
+"lng": 9.361672
+},
+{
+"nome": "Sandigliano",
+"lat": 45.519414,
+"lng": 8.081332
+},
+{
+"nome": "Sanfré",
+"lat": 44.748053,
+"lng": 7.796934
+},
+{
+"nome": "Sangiano",
+"lat": 45.874493,
+"lng": 8.630876
+},
+{
+"nome": "Sannazzaro de' Burgondi",
+"lat": 45.10556,
+"lng": 8.905173
+},
+{
+"nome": "Sant'Ambrogio",
+"lat": 45.101133,
+"lng": 7.360949
+},
+{
+"nome": "Sant'Anna-Robella",
+"lat": 45.074478,
+"lng": 8.085714
+},
+{
+"nome": "Sant'Antonino - Vaie",
+"lat": 45.109414,
+"lng": 7.275873
+},
+{
+"nome": "Sant'Antonino di Saluggia",
+"lat": 45.253898,
+"lng": 8.039703
+},
+{
+"nome": "Santa Cristina e Bissone",
+"lat": 45.160497,
+"lng": 9.401008
+},
+{
+"nome": "Santa Giuletta",
+"lat": 45.035648,
+"lng": 9.179353
+},
+{
+"nome": "Santa Maria Maggiore",
+"lat": 46.136401,
+"lng": 8.460856
+},
+{
+"nome": "Santa Vittoria",
+"lat": 44.695831,
+"lng": 7.915975
+},
+{
+"nome": "Santhià",
+"lat": 45.363868,
+"lng": 8.180019
+},
+{
+"nome": "Santo Stefano Belbo",
+"lat": 44.717083,
+"lng": 8.241203
+},
+{
+"nome": "Santo Stefano Lodigiano",
+"lat": 45.122099,
+"lng": 9.723669
+},
+{
+"nome": "Sant’Antonio Mantovano",
+"lat": 45.187407,
+"lng": 10.785965
+},
+{
+"nome": "Saronno",
+"lat": 45.625345,
+"lng": 9.030762
+},
+{
+"nome": "Saronno Sud",
+"lat": 45.612357,
+"lng": 9.045541
+},
+{
+"nome": "Sartirana",
+"lat": 45.111734,
+"lng": 8.669992
+},
+{
+"nome": "Savigliano",
+"lat": 44.651466,
+"lng": 7.663543
+},
+{
+"nome": "Schivenoglia",
+"lat": 44.991468,
+"lng": 11.075354
+},
+{
+"nome": "Secugnago",
+"lat": 45.223334,
+"lng": 9.586992
+},
+{
+"nome": "Segrate",
+"lat": 45.480806,
+"lng": 9.298554
+},
+{
+"nome": "Seregno",
+"lat": 45.646087,
+"lng": 9.202963
+},
+{
+"nome": "Seriate",
+"lat": 45.683244,
+"lng": 9.724943
+},
+{
+"nome": "Sermide",
+"lat": 44.996193,
+"lng": 11.289665
+},
+{
+"nome": "Serralunga-Cereseto",
+"lat": 45.101227,
+"lng": 8.307635
+},
+{
+"nome": "Serravalle Scrivia",
+"lat": 44.723843,
+"lng": 8.858362
+},
+{
+"nome": "Serravalle d'Asti",
+"lat": 44.948014,
+"lng": 8.147999
+},
+{
+"nome": "Sesto Calende",
+"lat": 45.726059,
+"lng": 8.628578
+},
+{
+"nome": "Sesto San Giovanni",
+"lat": 45.541095,
+"lng": 9.239186
+},
+{
+"nome": "Settime-Cinaglio-Mombarone",
+"lat": 44.965229,
+"lng": 8.130312
+},
+{
+"nome": "Settimo Torinese",
+"lat": 45.139925,
+"lng": 7.769491
+},
+{
+"nome": "Seveso",
+"lat": 45.648317,
+"lng": 9.140184
+},
+{
+"nome": "Seveso-Baruccana",
+"lat": 45.638105,
+"lng": 9.162962
+},
+{
+"nome": "Sizzano",
+"lat": 45.573857,
+"lng": 8.43607
+},
+{
+"nome": "Solero",
+"lat": 44.915971,
+"lng": 8.510383
+},
+{
+"nome": "Somma Lombardo",
+"lat": 45.68638,
+"lng": 8.712926
+},
+{
+"nome": "Sommariva del Bosco",
+"lat": 44.770206,
+"lng": 7.777713
+},
+{
+"nome": "Sondrio",
+"lat": 46.167199,
+"lng": 9.872904
+},
+{
+"nome": "Sonico",
+"lat": 46.163218,
+"lng": 10.351307
+},
+{
+"nome": "Soresina",
+"lat": 45.283123,
+"lng": 9.856642
+},
+{
+"nome": "Spigno",
+"lat": 44.539446,
+"lng": 8.318023
+},
+{
+"nome": "Spinetta",
+"lat": 44.882473,
+"lng": 8.683146
+},
+{
+"nome": "Stezzano",
+"lat": 45.658876,
+"lng": 9.644844
+},
+{
+"nome": "Stradella",
+"lat": 45.079491,
+"lng": 9.300854
+},
+{
+"nome": "Strambino",
+"lat": 45.382532,
+"lng": 7.887934
+},
+{
+"nome": "Stresa",
+"lat": 45.884467,
+"lng": 8.531575
+},
+{
+"nome": "Strevi",
+"lat": 44.697803,
+"lng": 8.525424
+},
+{
+"nome": "Sulzano",
+"lat": 45.689533,
+"lng": 10.100617
+},
+{
+"nome": "Suno",
+"lat": 45.620494,
+"lng": 8.519345
+},
+{
+"nome": "Susa",
+"lat": 45.13838,
+"lng": 7.05214
+},
+{
+"nome": "Suzzara",
+"lat": 44.994459,
+"lng": 10.755905
+},
+{
+"nome": "Suzzara Vie Nuove",
+"lat": 45.001159,
+"lng": 10.810903
+},
+{
+"nome": "Talamona",
+"lat": 46.139827,
+"lng": 9.600403
+},
+{
+"nome": "Tavazzano",
+"lat": 45.32642,
+"lng": 9.402833
+},
+{
+"nome": "Ternate-Varano Borghi",
+"lat": 45.781834,
+"lng": 8.700634
+},
+{
+"nome": "Terno",
+"lat": 45.688602,
+"lng": 9.536183
+},
+{
+"nome": "Terzo Montabone",
+"lat": 44.671945,
+"lng": 8.428727
+},
+{
+"nome": "Tirano RFI",
+"lat": 46.21544,
+"lng": 10.167153
+},
+{
+"nome": "Tirano RhB",
+"lat": 46.215738,
+"lng": 10.166609
+},
+{
+"nome": "Toline",
+"lat": 45.78729,
+"lng": 10.088241
+},
+{
+"nome": "Tonco-Alfiano",
+"lat": 45.012813,
+"lng": 8.217034
+},
+{
+"nome": "Torino Aeroporto di Caselle",
+"lat": 45.191576,
+"lng": 7.641578
+},
+{
+"nome": "Torino Grosseto",
+"lat": 45.105235,
+"lng": 7.66713
+},
+{
+"nome": "Torino Lingotto",
+"lat": 45.026596,
+"lng": 7.656823
+},
+{
+"nome": "Torino Porta Nuova",
+"lat": 45.061203,
+"lng": 7.6778
+},
+{
+"nome": "Torino Porta Susa",
+"lat": 45.071576,
+"lng": 7.665855
+},
+{
+"nome": "Torino Rebaudengo Fossata",
+"lat": 45.099522,
+"lng": 7.687023
+},
+{
+"nome": "Torino Stura",
+"lat": 45.122089,
+"lng": 7.713796
+},
+{
+"nome": "Torrazza Piemonte",
+"lat": 45.211823,
+"lng": 7.970049
+},
+{
+"nome": "Torre de' Picenardi",
+"lat": 45.137227,
+"lng": 10.286997
+},
+{
+"nome": "Torreberetti",
+"lat": 45.060499,
+"lng": 8.660586
+},
+{
+"nome": "Tortona",
+"lat": 44.900152,
+"lng": 8.861795
+},
+{
+"nome": "Tradate",
+"lat": 45.710358,
+"lng": 8.906923
+},
+{
+"nome": "Tradate-Abbiate Guazzone",
+"lat": 45.701895,
+"lng": 8.918618
+},
+{
+"nome": "Trappa",
+"lat": 44.185361,
+"lng": 7.994398
+},
+{
+"nome": "Travedona-Biandronno",
+"lat": 45.809603,
+"lng": 8.69629
+},
+{
+"nome": "Traves",
+"lat": 45.271579,
+"lng": 7.43679
+},
+{
+"nome": "Trecate",
+"lat": 45.428649,
+"lng": 8.739425
+},
+{
+"nome": "Trecella",
+"lat": 45.512864,
+"lng": 9.480692
+},
+{
+"nome": "Tresenda-Aprica-Teglio",
+"lat": 46.162135,
+"lng": 10.08366
+},
+{
+"nome": "Treviglio",
+"lat": 45.515073,
+"lng": 9.58867
+},
+{
+"nome": "Treviglio Ovest",
+"lat": 45.521751,
+"lng": 9.580282
+},
+{
+"nome": "Trezzano sul Naviglio",
+"lat": 45.420251,
+"lng": 9.066888
+},
+{
+"nome": "Trinità Bene Vagienna",
+"lat": 44.504716,
+"lng": 7.752866
+},
+{
+"nome": "Trino Vercellese",
+"lat": 45.190087,
+"lng": 8.294162
+},
+{
+"nome": "Triuggio-Ponte Albiate",
+"lat": 45.658903,
+"lng": 9.266866
+},
+{
+"nome": "Trofarello",
+"lat": 44.980501,
+"lng": 7.73521
+},
+{
+"nome": "Tromello",
+"lat": 45.211892,
+"lng": 8.872118
+},
+{
+"nome": "Trontano",
+"lat": 46.122552,
+"lng": 8.333928
+},
+{
+"nome": "Tronzano",
+"lat": 45.342922,
+"lng": 8.168443
+},
+{
+"nome": "Turbigo",
+"lat": 45.528186,
+"lng": 8.738829
+},
+{
+"nome": "Valenza",
+"lat": 45.023513,
+"lng": 8.626044
+},
+{
+"nome": "Valle Lomellina",
+"lat": 45.150618,
+"lng": 8.685774
+},
+{
+"nome": "Valmadonna",
+"lat": 44.972609,
+"lng": 8.610864
+},
+{
+"nome": "Valmadrera",
+"lat": 45.846379,
+"lng": 9.36814
+},
+{
+"nome": "Valperga",
+"lat": 45.369436,
+"lng": 7.661047
+},
+{
+"nome": "Vanzaghello-Magnago",
+"lat": 45.577587,
+"lng": 8.787706
+},
+{
+"nome": "Vanzago-Pogliano",
+"lat": 45.52537,
+"lng": 8.995722
+},
+{
+"nome": "Vaprio d'Agogna",
+"lat": 45.599028,
+"lng": 8.536763
+},
+{
+"nome": "Varallo Pombia",
+"lat": 45.670055,
+"lng": 8.620278
+},
+{
+"nome": "Varallo Sesia",
+"lat": 45.814299,
+"lng": 8.259261
+},
+{
+"nome": "Varedo",
+"lat": 45.595544,
+"lng": 9.153411
+},
+{
+"nome": "Varenna-Esino-Perledo",
+"lat": 46.015094,
+"lng": 9.286232
+},
+{
+"nome": "Varese",
+"lat": 45.8162,
+"lng": 8.832948
+},
+{
+"nome": "Varese Casbeno",
+"lat": 45.814948,
+"lng": 8.811408
+},
+{
+"nome": "Varese Nord",
+"lat": 45.818295,
+"lng": 8.833517
+},
+{
+"nome": "Varzo",
+"lat": 46.206422,
+"lng": 8.245195
+},
+{
+"nome": "Vedano Olona",
+"lat": 45.777381,
+"lng": 8.887097
+},
+{
+"nome": "Vello",
+"lat": 45.753402,
+"lng": 10.082291
+},
+{
+"nome": "Venaria Reale Reggia",
+"lat": 45.132044,
+"lng": 7.634806
+},
+{
+"nome": "Venaria Reale Rigola Stadio",
+"lat": 45.117964,
+"lng": 7.647835
+},
+{
+"nome": "Venegono Inferiore",
+"lat": 45.736695,
+"lng": 8.895147
+},
+{
+"nome": "Venegono Superiore-Castiglione Olona",
+"lat": 45.758183,
+"lng": 8.890319
+},
+{
+"nome": "Verbania-Pallanza",
+"lat": 45.943807,
+"lng": 8.472314
+},
+{
+"nome": "Verceia",
+"lat": 46.202791,
+"lng": 9.458565
+},
+{
+"nome": "Vercelli",
+"lat": 45.329934,
+"lng": 8.416598
+},
+{
+"nome": "Vercurago-San Girolamo",
+"lat": 45.812809,
+"lng": 9.422597
+},
+{
+"nome": "Verdello-Dalmine",
+"lat": 45.605853,
+"lng": 9.619867
+},
+{
+"nome": "Vergiate",
+"lat": 45.717197,
+"lng": 8.693509
+},
+{
+"nome": "Vergnasco",
+"lat": 45.490522,
+"lng": 8.091455
+},
+{
+"nome": "Verigo",
+"lat": 46.121929,
+"lng": 8.351984
+},
+{
+"nome": "Vernante",
+"lat": 44.244592,
+"lng": 7.535893
+},
+{
+"nome": "Verolanuova",
+"lat": 45.325113,
+"lng": 10.083845
+},
+{
+"nome": "Verolengo",
+"lat": 45.193011,
+"lng": 7.969515
+},
+{
+"nome": "Verzuolo",
+"lat": 44.59873,
+"lng": 7.487141
+},
+{
+"nome": "Vespolate",
+"lat": 45.351529,
+"lng": 8.671947
+},
+{
+"nome": "Viadana Bresciana",
+"lat": 45.373699,
+"lng": 10.331914
+},
+{
+"nome": "Vicoforte-San Michele",
+"lat": 44.374033,
+"lng": 7.894766
+},
+{
+"nome": "Vidalengo",
+"lat": 45.517952,
+"lng": 9.639728
+},
+{
+"nome": "Vigevano",
+"lat": 45.312789,
+"lng": 8.861842
+},
+{
+"nome": "Vigliano d'Asti",
+"lat": 44.827417,
+"lng": 8.218322
+},
+{
+"nome": "Vignale",
+"lat": 45.47898,
+"lng": 8.613117
+},
+{
+"nome": "Vignate",
+"lat": 45.494176,
+"lng": 9.375329
+},
+{
+"nome": "Villa Raverio",
+"lat": 45.690362,
+"lng": 9.261736
+},
+{
+"nome": "Villa di Tirano",
+"lat": 46.196132,
+"lng": 10.130324
+},
+{
+"nome": "Villadossola",
+"lat": 46.064195,
+"lng": 8.264527
+},
+{
+"nome": "Villafranca-Cantarana",
+"lat": 44.908883,
+"lng": 8.043716
+},
+{
+"nome": "Villamaggiore",
+"lat": 45.320479,
+"lng": 9.190542
+},
+{
+"nome": "Villanova - Grosso",
+"lat": 45.248456,
+"lng": 7.556195
+},
+{
+"nome": "Villanova d'Ardenghi",
+"lat": 45.157003,
+"lng": 9.037227
+},
+{
+"nome": "Villanova d'Asti",
+"lat": 44.963005,
+"lng": 7.947096
+},
+{
+"nome": "Villasanta Parco",
+"lat": 45.603361,
+"lng": 9.305133
+},
+{
+"nome": "Villastellone",
+"lat": 44.920535,
+"lng": 7.749505
+},
+{
+"nome": "Villetta Malagnino",
+"lat": 45.137058,
+"lng": 10.111999
+},
+{
+"nome": "Villette",
+"lat": 46.128715,
+"lng": 8.521663
+},
+{
+"nome": "Visano",
+"lat": 45.315313,
+"lng": 10.363211
+},
+{
+"nome": "Visone",
+"lat": 44.66206,
+"lng": 8.500221
+},
+{
+"nome": "Vittuone-Arluno",
+"lat": 45.490912,
+"lng": 8.947248
+},
+{
+"nome": "Voghera",
+"lat": 44.997866,
+"lng": 9.008722
+},
+{
+"nome": "Vogogna Ossola",
+"lat": 46.005808,
+"lng": 8.294562
+},
+{
+"nome": "Volpiano",
+"lat": 45.200475,
+"lng": 7.779732
+},
+{
+"nome": "Zinasco Nuovo",
+"lat": 45.124516,
+"lng": 8.999762
+},
+{
+"nome": "Zornasco",
+"lat": 46.129548,
+"lng": 8.49152
+}
+]
+}

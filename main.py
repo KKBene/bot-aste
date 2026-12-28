@@ -42,6 +42,7 @@ else:
 from pdf_analyzer import PDFAnalyzer
 from scorer import calcola_score
 from geocoding import geocodifica
+from stazioni import stazione_vicina
 # market_estimate e scraper_ivg sono arricchimenti: si importano dove servono,
 # dentro il loro try. Un import in testa al file che fallisce uccide il run
 # prima ancora di poter mandare l'errore su Telegram (successo dal 31/7 al
@@ -352,9 +353,27 @@ def main():
                     print(f"  ⚠️ Stima di mercato non disponibile: {str(e)[:100]}")
                     avvisi.append(f"stima di mercato non aggiornata: {str(e)[:100]}")
 
+            # Distanza dalla stazione per le case in Lombardia: la perizia quasi
+            # mai la riporta (13 lotti su 149 a dicembre 2026) e senza, i punti
+            # di posizione restano neutri per tutti. Calcolata dalle coordinate
+            # su un elenco OSM nel repo: nessuna chiamata esterna.
+            con_stazione = 0
+            for asta in aste_da_scorare:
+                if asta.get("categoria_localita") != "citta":
+                    continue
+                vicina = stazione_vicina(asta.get("posizione_lat"), asta.get("posizione_lng"))
+                if vicina:
+                    asta["distanza_stazione_km"] = vicina["km"]
+                    asta["_stazione"] = vicina
+                    con_stazione += 1
+            if con_stazione:
+                print(f"  🚉 Distanza dalla stazione calcolata per {con_stazione} case in Lombardia")
+
             for asta in aste_da_scorare:
                 try:
                     score, breakdown = calcola_score(asta)
+                    if asta.get("_stazione"):
+                        breakdown["stazione"] = asta["_stazione"]
                     # Lo scoring riscrive il breakdown da zero: senza questo, un
                     # run con --no-mercato cancellerebbe le stime già calcolate.
                     mercato = (stime_mercato.get(asta["codice"])

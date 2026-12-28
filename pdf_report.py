@@ -193,7 +193,14 @@ def _card_html(asta: dict, novita: dict) -> str:
     mnut_map = {"OTTIMO": "Ottimo", "BUONO": "Buono", "MEDIOCRE": "Mediocre",
                 "PESSIMO": "Pessimo", "RUDERE": "Rudere"}
     mnut = mnut_map.get(asta.get("stato_manutentivo") or "", "N/D")
-    righe_extra.append(f'<div class="riga muted">{_esc(occ)} · Manutenzione {_esc(mnut)}</div>')
+    stazione = bd.get("stazione") or {}
+    stazione_txt = ""
+    if stazione.get("nome") and stazione.get("km") is not None:
+        km = stazione["km"]
+        dist = f"{round(km * 1000, -1):.0f} m" if km < 1 else f"{km:.1f} km".replace(".", ",")
+        stazione_txt = f" · Stazione {_esc(stazione['nome'])} a {dist}"
+    righe_extra.append(
+        f'<div class="riga muted">{_esc(occ)} · Manutenzione {_esc(mnut)}{stazione_txt}</div>')
 
     dettagli = []
     if asta.get("tipologia_immobile"):
