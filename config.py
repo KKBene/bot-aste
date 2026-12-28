@@ -206,7 +206,11 @@ SCRAPER_TIMEOUT = 30000   # ms (30s timeout Playwright)
 # ────────────────────────────────────────────────
 # PDF ANALYSIS
 # ────────────────────────────────────────────────
-MAX_PDF_PAGES = 15
+MAX_PDF_PAGES = 15         # pagine mandate a Gemini Vision (scansioni)
+# Pagine lette da un PDF di testo (PyMuPDF, locale e gratuito). La stima sta
+# in fondo alla perizia (60-98% del documento): con il vecchio limite di 15
+# pagine le perizie lunghe arrivavano all'LLM senza valutazione.
+MAX_PAGINE_TESTO = 150
 MAX_PDF_CHARS = 50_000    # Tronca testo PDF a questo limite per Gemini
 PDF_RETRY_ATTEMPTS = 2
 

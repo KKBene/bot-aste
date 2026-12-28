@@ -823,3 +823,66 @@ class TestScansione:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "--tb=short", "-s"])
+
+
+# ─────────────────────────────────────────────────────────────
+# TEST: la valutazione in fondo alla perizia arriva all'LLM
+# (dicembre 2026: 21 perizie su 59 analizzate senza stima)
+# ─────────────────────────────────────────────────────────────
+
+def _perizia_lunga(righe_corpo=3000):
+    testa = ["TRIBUNALE DI GENOVA", "Esecuzione immobiliare R.G.E. 199/2024", "Lotto unico"]
+    corpo = [f"riga {i} descrizione generica del fabbricato e del contesto urbano" for i in range(righe_corpo)]
+    metodo = ["Il valore di mercato si intende l'importo stimato al quale il bene dovrebbe essere scambiato"]
+    finale = ["CONCLUSIONI", "Valore di stima del bene: € 71.994,00", "Deprezzamenti: € 7.077,81",
+              "Valore finale di stima: € 64.916,19", "Il perito estimatore"]
+    return "\n".join(testa + corpo[:1500] + metodo + corpo[1500:] + finale)
+
+
+class TestRiduzioneTesto:
+    def test_tiene_la_valutazione_finale_e_l_ordine_del_documento(self):
+        from pdf_analyzer import _riduci_testo_per_groq
+        testo = _perizia_lunga()
+        rid = _riduci_testo_per_groq(testo, 13_000)
+        assert len(rid) <= 13_000
+        assert "Valore finale di stima: € 64.916,19" in rid
+        assert "TRIBUNALE DI GENOVA" in rid
+        # ordine del documento: l'intestazione prima, la stima dopo
+        assert rid.index("TRIBUNALE DI GENOVA") < rid.index("Valore di stima del bene")
+        assert rid.index("Valore di stima del bene") < rid.index("Valore finale di stima")
+        assert "[...]" in rid
+
+    def test_testo_corto_resta_intatto(self):
+        from pdf_analyzer import _riduci_testo_per_groq
+        assert _riduci_testo_per_groq("breve perizia", 13_000) == "breve perizia"
+
+    def test_hint_formato_tribu_office(self):
+        hints = _hints_deterministici(_perizia_lunga(10))
+        assert hints["valore_mercato"] == pytest.approx(64_916.19)
+        hints = _hints_deterministici("VALORE FINALE DI STIMA A BASE D’ASTA EURO 40.542,00")
+        assert hints["valore_mercato"] == pytest.approx(40_542)
+        hints = _hints_deterministici("Valore di stima del bene: € 22.000,00")
+        assert hints["valore_mercato"] == pytest.approx(22_000)
+
+    def test_estrae_anche_oltre_la_quindicesima_pagina(self, tmp_path):
+        doc = fitz.open()
+        for i in range(30):
+            doc.new_page().insert_text((72, 72), f"Pagina {i + 1} " + "testo descrittivo " * 20)
+        doc[-1].insert_text((72, 200), "Valore finale di stima: euro 88.000,00")
+        path = tmp_path / "perizia.pdf"
+        doc.save(str(path)); doc.close()
+        testo = PDFAnalyzer("", "").estrai_testo(path)
+        assert "=== PAGINA 30 ===" in testo
+        assert "88.000,00" in testo
+
+    def test_ritaglio_scansione_tiene_le_ultime_pagine(self, tmp_path):
+        from config import MAX_PDF_PAGES
+        doc = fitz.open()
+        for i in range(40):
+            doc.new_page().insert_text((72, 72), f"pagina {i + 1}")
+        path = tmp_path / "scan.pdf"
+        doc.save(str(path)); doc.close()
+        ritagliato = fitz.open(stream=PDFAnalyzer._ritaglia_pdf(path), filetype="pdf")
+        assert len(ritagliato) == MAX_PDF_PAGES
+        assert "pagina 1" in ritagliato[0].get_text()
+        assert "pagina 40" in ritagliato[-1].get_text()

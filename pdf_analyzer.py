@@ -19,7 +19,7 @@ except ImportError:
 import requests
 from google import genai
 from config import (
-    GEMINI_API_KEY, GEMINI_MODEL, MAX_PDF_PAGES, MAX_PDF_CHARS, PDF_RETRY_ATTEMPTS,
+    GEMINI_API_KEY, GEMINI_MODEL, MAX_PDF_PAGES, MAX_PAGINE_TESTO, MAX_PDF_CHARS, PDF_RETRY_ATTEMPTS,
     PDF_TEXT_PROVIDER, GROQ_MAX_PROMPT_CHARS, USE_MISTRAL_OCR, PDF_SCAN_ANALYSIS_MODE,
 )
 try:
@@ -253,45 +253,74 @@ _KEYWORDS_RILEVANTI = [
 ]
 
 
+# Righe che annunciano la stima vera e propria. Una perizia ne ripete alcune
+# nella parte metodologica, per questo pesano di più quando c'è un importo.
+_KEYWORDS_VALORE = (
+    "valore di mercato", "valore di stima", "valore finale", "probabile valore",
+    "omv", "valore dell'immobile", "valore del bene", "valore complessivo",
+    "valutazione complessiva", "calcolo del valore", "valore stima",
+)
+_IMPORTO = re.compile(r"(€|euro)\s*\.?\s*\d|\d[\d.]*,\d{2}\b", re.IGNORECASE)
+
+
 def _riduci_testo_per_groq(testo: str, max_chars: int = GROQ_MAX_PROMPT_CHARS) -> str:
     """
-    Riduce testi OCR lunghi mantenendo le righe più utili per l'estrazione.
-    Serve a stare sotto il payload Groq e a ridurre il rischio che il modello
-    scelga valori intermedi invece delle sezioni finali della perizia.
+    Riduce una perizia lunga sotto `max_chars` tenendo le righe più utili.
+
+    Le righe si scelgono per priorità ma si restituiscono nell'ordine del
+    documento, con "[...]" dove c'è un salto:
+      1. dintorni delle righe che annunciano la stima con un importo vicino,
+         dalla fine all'inizio (il valore finale viene dopo quelli intermedi);
+      2. le ultime 60 righe (conclusioni, riepilogo);
+      3. le prime 80 righe (identificazione del bene);
+      4. dintorni delle altre parole chiave (occupazione, quota, superficie...);
+      5. il resto delle ultime 140 righe.
+    Fino a dicembre 2026 le righe finivano in coda nell'ordine in cui venivano
+    raccolte e il taglio teneva l'ultima parola chiave invece della fine del
+    documento: in 21 perizie su 59 la stima finale non arrivava all'LLM.
     """
     if len(testo) <= max_chars:
         return testo
 
     righe = testo.splitlines()
-    selezionate: list[str] = []
-    prese = set()
+    n = len(righe)
+    budget = max_chars - 200          # margine per i marcatori "[...]"
+    prese: set[int] = set()
+    usati = [0]
 
-    def aggiungi_range(center: int, radius: int = 4) -> None:
-        start = max(0, center - radius)
-        end = min(len(righe), center + radius + 1)
-        for j in range(start, end):
-            if j not in prese:
-                selezionate.append(righe[j])
+    def prendi(indici) -> None:
+        for j in indici:
+            if 0 <= j < n and j not in prese:
+                costo = len(righe[j]) + 1
+                if usati[0] + costo > budget:
+                    continue
                 prese.add(j)
+                usati[0] += costo
 
-    # Testa e coda mantengono identificativi e riepiloghi finali.
-    for i in range(min(80, len(righe))):
-        aggiungi_range(i, 0)
-    for i in range(max(0, len(righe) - 140), len(righe)):
-        aggiungi_range(i, 0)
+    def finestra(i: int, raggio: int) -> range:
+        return range(max(0, i - raggio), min(n, i + raggio + 1))
 
-    for i, riga in enumerate(righe):
-        low = riga.lower()
-        if any(k in low for k in _KEYWORDS_RILEVANTI):
-            aggiungi_range(i)
+    basse = [r.lower() for r in righe]
+    valore = [i for i, r in enumerate(basse) if any(k in r for k in _KEYWORDS_VALORE)]
+    con_importo = [i for i in valore
+                   if any(_IMPORTO.search(righe[j]) for j in finestra(i, 3))]
 
-    ridotto = "\n".join(selezionate)
-    if len(ridotto) > max_chars:
-        # Priorità alla parte finale: contiene spesso OMV e riepilogo costi.
-        head = ridotto[: max_chars // 3]
-        tail = ridotto[-(max_chars - len(head) - 80):]
-        ridotto = head + "\n[... testo OCR ridotto ...]\n" + tail
-    return ridotto
+    for i in reversed(con_importo):
+        prendi(finestra(i, 3))
+    prendi(range(max(0, n - 60), n))
+    prendi(range(min(80, n)))
+    for i, r in enumerate(basse):
+        if i not in prese and any(k in r for k in _KEYWORDS_RILEVANTI):
+            prendi(finestra(i, 2))
+    prendi(range(max(0, n - 140), n))
+
+    parti, precedente = [], -1
+    for j in sorted(prese):
+        if precedente >= 0 and j != precedente + 1:
+            parti.append("[...]")
+        parti.append(righe[j])
+        precedente = j
+    return "\n".join(parti)[:max_chars]
 
 
 def _parse_euro(val: str) -> Optional[float]:
@@ -323,6 +352,11 @@ def _hints_deterministici(testo: str) -> dict:
         "valore_mercato": [
             r"Valore di Mercato dell'immobile nello stato di fatto e di diritto in cui si trova:\s*€\.?\s*([\d.,]+)",
             r"Valore di mercato \(calcolato in quota e diritto al netto degli aggiustamenti\):\s*€\.?\s*([\d.,]+)",
+            # Formato Tribù Office (Genova e altri): "Valore finale di stima" è
+            # dopo i deprezzamenti (regolarizzazioni, stato d'uso), cioè il
+            # valore nello stato di fatto; "Valore di stima del bene" è prima.
+            r"Valore finale di stima[^€\n]{0,40}(?:€|euro)\.?\s*([\d.,]+)",
+            r"Valore di stima del bene:\s*€\.?\s*([\d.,]+)",
         ],
         "costi_sanatoria": [
             r"Spese di regolarizzazione delle difformità[^:]*:\s*€\.?\s*([\d.,]+)",
@@ -516,7 +550,7 @@ class PDFAnalyzer:
         """
         try:
             doc = fitz.open(str(pdf_path))
-            pagine = min(len(doc), MAX_PDF_PAGES)
+            pagine = min(len(doc), MAX_PAGINE_TESTO)
             parti = []
             char_reali = 0  # caratteri al netto del watermark
 
@@ -545,7 +579,8 @@ class PDFAnalyzer:
 
             testo_completo = "\n\n".join(parti)
             if len(testo_completo) > MAX_PDF_CHARS:
-                testo_completo = testo_completo[:MAX_PDF_CHARS] + "\n[... testo troncato ...]"
+                # Non tagliare dall'inizio: la valutazione sta in fondo.
+                testo_completo = _riduci_testo_per_groq(testo_completo, MAX_PDF_CHARS)
 
             print(f"    📄 Testo estratto: {len(testo_completo):,} caratteri reali ({pagine} pagine)")
             return testo_completo
@@ -627,11 +662,16 @@ class PDFAnalyzer:
 
     @staticmethod
     def _ritaglia_pdf(pdf_path: Path) -> Optional[bytes]:
-        """Le sole prime MAX_PDF_PAGES pagine, ricompresse."""
+        """
+        MAX_PDF_PAGES pagine ricompresse: le prime 5 (identificazione del bene)
+        e le ultime (valutazione e riepilogo, che stanno in fondo).
+        """
         try:
             doc = fitz.open(str(pdf_path))
             if len(doc) > MAX_PDF_PAGES:
-                doc.select(list(range(MAX_PDF_PAGES)))
+                testa = min(5, MAX_PDF_PAGES)
+                coda = MAX_PDF_PAGES - testa
+                doc.select(list(range(testa)) + list(range(len(doc) - coda, len(doc))))
             pagine = len(doc)
             dati = doc.tobytes(garbage=3, deflate=True)
             doc.close()
@@ -700,7 +740,7 @@ class PDFAnalyzer:
                 print("    ⚠️ Mistral OCR non ha restituito testo utile")
                 return None
             if len(testo) > MAX_PDF_CHARS:
-                testo = testo[:MAX_PDF_CHARS] + "\n[... testo OCR troncato ...]"
+                testo = _riduci_testo_per_groq(testo, MAX_PDF_CHARS)
             print(f"    ✅ Mistral OCR: {len(testo):,} caratteri da {len(pages)} pagine")
             return testo
         except Exception as e:
