@@ -29,6 +29,33 @@ jobs:
             "${SUPABASE_URL}/rest/v1/runs?select=id&limit=1" \
             -H "apikey: ${SUPABASE_KEY}" -H "Authorization: Bearer ${SUPABASE_KEY}"
 
+      # L'avviso in bot.yml scatta solo se il run parte e fallisce. Se non parte
+      # proprio (schedule spento, GitHub che salta l'avvio) nessuno se ne
+      # accorge: qui si guarda quando è finito l'ultimo run riuscito.
+      - name: Controlla che il report del venerdì sia partito
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/workflows/bot.yml
+        run: |
+          ultimo=$(curl -fsS --max-time 30 \
+            "${SUPABASE_URL}/rest/v1/runs?select=finished_at&status=eq.success&order=finished_at.desc&limit=1" \
+            -H "apikey: ${SUPABASE_KEY}" -H "Authorization: Bearer ${SUPABASE_KEY}" \
+            | jq -r '.[0].finished_at // empty')
+          echo "Ultimo run riuscito: ${ultimo:-mai}"
+          if [ -n "$ultimo" ]; then
+            giorni=$(( ( $(date +%s) - $(date -d "$ultimo" +%s) ) / 86400 ))
+          else
+            giorni=999
+          fi
+          if [ "$giorni" -gt 8 ]; then
+            curl -sS -o /dev/null -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+              --data-urlencode "text=⚠️ Bot Aste: nessun run riuscito da ${giorni} giorni, l'ultimo report non è arrivato. Rilancialo da ${RUN_URL} (Run workflow)."
+          fi
+
       - name: Tiene attivi gli schedule
         if: always()
         env:
