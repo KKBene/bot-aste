@@ -25,7 +25,9 @@ from typing import Optional
 import requests
 
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
-USER_AGENT = "BotAste/1.0 (kamalbene40@gmail.com)"
+# La policy chiede di identificare l'applicazione, non una persona: niente
+# indirizzi email qui (il repo è pubblico e l'header va a un servizio esterno).
+USER_AGENT = "BotAste/1.0 (aste giudiziarie, uso personale)"
 # policy Nominatim: 1 richiesta al secondo
 _RATE_LIMIT_S = 1.05
 _ultima_chiamata = [0.0]
