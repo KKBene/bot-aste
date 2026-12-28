@@ -475,3 +475,43 @@ class TestValoreMercatoPlausibile:
         riga = {"prezzo_base": 22500, "valore_mercato": None, "link_perizia": None,
                 "superficie_mq": None, "stato_occupazione": None, "descrizione": ""}
         assert s.merge_deterministici(llm, riga)["valore_mercato"] is None
+
+
+# ─────────────────────────────────────────────────────────────
+# Quote frazionate false (dicembre 2026: 9 lotti interi su 19 "frazionati")
+# ─────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("descrizione", [
+    "Per la piena ed intera proprietà, appartamento della superficie commerciale di mq 100,21",
+    "Intera proprietà dell’appartamento ubicato in Genova, quartiere di Pegli",
+    "Piena proprietà per la quota di 1/1 di appartamento ubicato a La Spezia",
+    "Piena proprietà per la quota di 1000/1000 delle seguenti unità immobiliari: villetta",
+    "Appartamento a LOANO della superficie commerciale di 95,20 mq per la quota di 1/1 di piena proprietà.",
+])
+def test_correggi_quota_quando_la_descrizione_dichiara_l_intero(descrizione):
+    from scraper_pvp import correggi_quota
+    assert correggi_quota("1/2 piena proprietà", descrizione) == "1/1 piena proprietà"
+
+
+@pytest.mark.parametrize("descrizione", [
+    "Quota pari a 2/8 di compendio immobiliare costituito da due appartamenti",
+    "Diritti di piena proprietà per la quota indivisa pari ad 1/2 su appartamento al piano primo",
+    "Appartamento composto da vano soggiorno, cucina con balcone, due camere",   # non dice nulla
+    None,
+])
+def test_quota_frazionata_reale_resta(descrizione):
+    from scraper_pvp import correggi_quota
+    assert correggi_quota("1/2 piena proprietà", descrizione) == "1/2 piena proprietà"
+
+
+def test_merge_usa_la_descrizione_della_coda_di_analisi():
+    from scraper_pvp import merge_deterministici
+    riga = {"prezzo_base": 100_000, "link_perizia": "x",
+            "descrizione": "Per la piena ed intera proprietà, appartamento"}
+    dati = merge_deterministici({"quota_proprieta": "30/100 di piena proprietà"}, riga)
+    assert dati["quota_proprieta"] == "1/1 piena proprietà"
+
+
+def test_coda_di_analisi_legge_la_descrizione():
+    import inspect, database
+    assert "descrizione" in inspect.getsource(database.get_aste_da_analizzare)

@@ -83,10 +83,14 @@ def _quota_intera(quota: Optional[str]) -> bool:
     if "nuda" in q or "usufrutto" in q or "abitazione" in q:
         return False
     import re
-    m = re.search(r"(\d+)\s*/\s*(\d+)", q)
-    if m:
-        return int(m.group(1)) >= int(m.group(2))
-    return True
+    frazioni = re.findall(r"(\d+)\s*/\s*(\d+)", q)
+    if not frazioni:
+        return True
+    # "1/4 + 1/4 + 1/2": quote di più esecutati che insieme fanno l'intero
+    if "+" in q:
+        return sum(int(n) / int(d) for n, d in frazioni if int(d)) >= 0.999
+    n, d = frazioni[0]
+    return int(n) >= int(d)
 
 
 def _chiave_liberazione(occ: str, opponibile) -> str:

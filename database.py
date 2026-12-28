@@ -264,6 +264,10 @@ def aggiorna_coordinate(codice: str, lat: float, lng: float):
         {"posizione_lat": lat, "posizione_lng": lng}).eq("codice", codice).execute()
 
 
+def aggiorna_quota(codice: str, quota: str):
+    get_client().table("aste").update({"quota_proprieta": quota}).eq("codice", codice).execute()
+
+
 def aggiorna_link_perizia(codice: str, link: str):
     """Salva una perizia recuperata da una fonte di riserva (vedi main STEP 3)."""
     get_client().table("aste").update({"link_perizia": link}).eq("codice", codice).execute()
@@ -302,7 +306,7 @@ def get_aste_da_analizzare() -> list:
         .table("aste")
         .select("codice, link_perizia, link_avviso_vendita, link_dettaglio, "
                 "prezzo_base, valore_mercato, superficie_mq, stato_occupazione, "
-                "comune, indirizzo_immobile, categoria_localita")
+                "comune, indirizzo_immobile, categoria_localita, descrizione")
         .eq("analisi_pdf", False)
         .eq("stato_annuncio", "attivo")
         .execute()

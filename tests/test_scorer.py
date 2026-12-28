@@ -351,3 +351,14 @@ class TestStabilita:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "--tb=short"])
+
+
+class TestQuote:
+    @pytest.mark.parametrize("quota,intera", [
+        ("1/1 piena proprietà", True), ("1000/1000", True), ("1/2 piena proprietà", False),
+        ("1/4 + 1/4 + 1/2 piena proprietà", True), ("1/4 + 1/4 piena proprietà", False),
+        ("nuda proprietà", False), (None, True),
+    ])
+    def test_quota_intera(self, quota, intera):
+        from scorer import _quota_intera
+        assert _quota_intera(quota) is intera

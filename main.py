@@ -36,8 +36,11 @@ import database as db
 # {nuovi, esistenti, codici_per_comune}.
 if FONTE_ASTE == "astalegale":
     from scraper_api import run_scraper
+
+    def correggi_quota(quota, descrizione):   # arbitro specifico dei dati PVP
+        return quota
 else:
-    from scraper_pvp import (run_scraper, merge_deterministici, cerca_perizia_astalegale,
+    from scraper_pvp import (run_scraper, merge_deterministici, cerca_perizia_astalegale, correggi_quota,
                              comune_monitorato)
 from pdf_analyzer import PDFAnalyzer
 from scorer import calcola_score
@@ -352,6 +355,18 @@ def main():
                 except Exception as e:
                     print(f"  ⚠️ Stima di mercato non disponibile: {str(e)[:100]}")
                     avvisi.append(f"stima di mercato non aggiornata: {str(e)[:100]}")
+
+            # Quote frazionate false già salvate (l'arbitro sulla descrizione
+            # non girava fino a dicembre 2026): si correggono a ogni run.
+            quote_corrette = 0
+            for asta in aste_da_scorare:
+                giusta = correggi_quota(asta.get("quota_proprieta"), asta.get("descrizione"))
+                if giusta != asta.get("quota_proprieta"):
+                    asta["quota_proprieta"] = giusta
+                    db.aggiorna_quota(asta["codice"], giusta)
+                    quote_corrette += 1
+            if quote_corrette:
+                print(f"  ⚖️  Quote frazionate smentite dalla descrizione: {quote_corrette} corrette")
 
             # Distanza dalla stazione per le case in Lombardia: la perizia quasi
             # mai la riporta (13 lotti su 149 a dicembre 2026) e senza, i punti

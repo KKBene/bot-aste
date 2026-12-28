@@ -360,8 +360,10 @@ def valore_mercato_plausibile(valore_mercato, prezzo_base,
 _PIENA_PROPRIETA_RE = re.compile(
     r"piena\s+(?:ed?\s+)?intera\s+propriet|"
     r"piena\s+ed\s+intera|"
+    r"\bintera\s+propriet|"                                  # "Intera proprietà dell'appartamento"
     r"per\s+l['’]intero\b|"
     r"propriet[àa]\s+(?:per|di)\s+1/1\b|"
+    r"quota\s+(?:di|pari\s+a|dell?[a']?)\s*(\d{1,4})\s*/\s*\1\b|"  # "per la quota di 1/1", "1000/1000"
     r"\b1/1\s+di\s+piena\s+propriet|"
     r"\b1000/1000\b",
     re.I,
@@ -381,6 +383,8 @@ def descrizione_dichiara_intero(descrizione: Optional[str]) -> bool:
     """
     if not descrizione:
         return False
+    # Fino a dicembre 2026 la coda di analisi non leggeva la descrizione e
+    # questo arbitro riceveva sempre None: 9 lotti interi su 19 "frazionati".
     for num, den in _QUOTA_FRAZIONE_RE.findall(descrizione):
         try:
             if int(den) and int(num) / int(den) < 1:
@@ -388,6 +392,16 @@ def descrizione_dichiara_intero(descrizione: Optional[str]) -> bool:
         except (ValueError, ZeroDivisionError):
             continue
     return bool(_PIENA_PROPRIETA_RE.search(descrizione))
+
+
+def correggi_quota(quota: Optional[str], descrizione: Optional[str]) -> Optional[str]:
+    """
+    La quota da tenere: se la descrizione ufficiale dichiara l'intero, una
+    quota frazionata letta dall'LLM o dalla regex è un falso positivo.
+    """
+    if quota and not quota.startswith("1/1") and descrizione_dichiara_intero(descrizione):
+        return "1/1 piena proprietà"
+    return quota
 
 
 def nome_to_slug(nome: Optional[str]) -> str:
@@ -465,10 +479,9 @@ def merge_deterministici(dati_llm: dict, riga_db: dict) -> dict:
                                      riga_db.get("prezzo_base"), da_avviso):
         dati_llm["valore_mercato"] = None
     # quota: la descrizione ufficiale batte la regex quando dichiara l'intero
-    quota = (dati_llm.get("quota_proprieta") or "")
-    if quota and not quota.startswith("1/1") and \
-            descrizione_dichiara_intero(riga_db.get("descrizione")):
-        dati_llm["quota_proprieta"] = "1/1 piena proprietà"
+    quota = correggi_quota(dati_llm.get("quota_proprieta"), riga_db.get("descrizione"))
+    if quota != dati_llm.get("quota_proprieta"):
+        dati_llm["quota_proprieta"] = quota
     return dati_llm
 
 
