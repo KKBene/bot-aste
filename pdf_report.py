@@ -124,7 +124,7 @@ def _card_html(asta: dict, novita: dict) -> str:
     sconto_html = ""
     if valore_mercato and valore_mercato > 0 and prezzo > 0 and valore_mercato >= prezzo:
         pct = (valore_mercato - prezzo) / valore_mercato * 100
-        sconto_html = f'<span class="sconto">-{pct:.0f}% vs mercato</span>'
+        sconto_html = f'<span class="sconto">-{pct:.0f}% vs stima</span>'
     elif asta.get("prezzo_base") and asta.get("offerta_minima") and asta["prezzo_base"] > 0:
         pct = (asta["prezzo_base"] - asta["offerta_minima"]) / asta["prezzo_base"] * 100
         if pct > 0:

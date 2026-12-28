@@ -435,3 +435,20 @@ class TestRiassuntoTop:
     def test_vuoto_se_non_ci_sono_aste(self):
         from notifier import riassunto_top
         assert riassunto_top([]) == ""
+
+
+class TestSoloCase:
+    @pytest.mark.parametrize("tipologia", [
+        "scuola", "Magazzini E Locali Di Deposito", "Deposito", "Terreno",
+        "Negozio", "Ufficio", "box auto"])
+    def test_esclude_lotti_che_non_sono_case(self, tipologia):
+        from notifier import aste_notificabili
+        assert aste_notificabili([{"codice": "X", "tipologia_immobile": tipologia}]) == []
+
+    @pytest.mark.parametrize("tipologia", [
+        "Appartamento", "Abitazione Di Tipo Economico", "villa singola", "Fabbricato",
+        "gruppo di fabbricati rustici e terreni", "chalet", "bilocale", None])
+    def test_tiene_le_case(self, tipologia):
+        from notifier import aste_notificabili
+        asta = {"codice": "X", "tipologia_immobile": tipologia}
+        assert aste_notificabili([asta]) == [asta]

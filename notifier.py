@@ -196,7 +196,7 @@ def _formatta_asta(asta: dict, rank: int) -> str:
     sconto_str = ""
     if valore_mercato and valore_mercato > 0 and prezzo > 0 and valore_mercato >= prezzo:
         pct = (valore_mercato - prezzo) / valore_mercato * 100
-        sconto_str = f" <b>(-{pct:.0f}% vs mercato)</b>"
+        sconto_str = f" <b>(-{pct:.0f}% vs stima)</b>"
     elif asta.get("prezzo_base") and asta.get("offerta_minima") and asta["prezzo_base"] > 0:
         pct = (asta["prezzo_base"] - asta["offerta_minima"]) / asta["prezzo_base"] * 100
         if pct > 0:
@@ -362,11 +362,12 @@ def _termine_scaduto(asta: dict, adesso: Optional[datetime] = None) -> bool:
 def riassunto_top(aste: list, n: int = 3, adesso: Optional[datetime] = None) -> str:
     """
     Le n aste migliori in poche righe, da mettere nel messaggio che precede i
-    PDF: su mobile si vede subito cosa vale la pena aprire. Ordine: score, poi
-    prezzo più basso a parità (budget limitato).
+    PDF: su mobile si vede subito cosa vale la pena aprire.
     """
     giocabili = [a for a in aste if not _termine_scaduto(a, adesso)]
-    giocabili.sort(key=lambda a: (-(a.get("score") or 0),
+    # Stesso ordine del PDF (pdf_report._ordina_per_convenienza): fasce di 5
+    # punti di score, dentro la fascia prima la più economica.
+    giocabili.sort(key=lambda a: (-((a.get("score") or 0) // 5),
                                   a.get("offerta_minima") or a.get("prezzo_base") or float("inf")))
     righe = []
     for i, a in enumerate(giocabili[:n], 1):
@@ -393,9 +394,25 @@ def riassunto_top(aste: list, n: int = 3, adesso: Optional[datetime] = None) -> 
     return "\n".join(righe)
 
 
+# PVP classifica "Immobile Residenziale" anche lotti che non sono case: a
+# dicembre 2026 c'erano una ex scuola elementare di 3.200 m² (Mozzate, in cima
+# al report Lombardia con score 91), depositi, magazzini e un terreno. Si
+# guarda solo la tipologia del bene: la descrizione di un appartamento cita
+# spesso box, cantine e depositi come pertinenze.
+_TIPOLOGIA_NON_RESIDENZIALE = re.compile(
+    r"\b(scuol|magazzin|deposit|capannon|negozi|uffic|laborator|opifici|"
+    r"commercial|industrial|albergh|hotel|terreno|area edificabile|box|garage|"
+    r"posto auto|autorimess)\w*", re.I)
+
+
+def tipologia_non_residenziale(asta: dict) -> bool:
+    """True se la tipologia del bene smentisce la categoria residenziale."""
+    return bool(_TIPOLOGIA_NON_RESIDENZIALE.search(asta.get("tipologia_immobile") or ""))
+
+
 def aste_notificabili(aste: list) -> list:
-    """Filtra le aste con termine offerte già scaduto (non più giocabili)."""
-    return [a for a in aste if not _termine_scaduto(a)]
+    """Tiene le aste ancora giocabili (termine offerte non scaduto) che sono case."""
+    return [a for a in aste if not _termine_scaduto(a) and not tipologia_non_residenziale(a)]
 
 
 def send_digest(top_aste: list, statistiche: dict) -> bool:

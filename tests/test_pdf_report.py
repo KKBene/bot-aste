@@ -27,12 +27,12 @@ def test_badge_nuovo():
 
 def test_sconto_vs_perito_quando_c_e_la_stima():
     html = _card_html(_asta(valore_mercato=150_000), {})
-    assert "-50% vs mercato" in html        # 75k offerta minima su 150k di stima
+    assert "-50% vs stima" in html        # 75k offerta minima su 150k di stima
 
 
 def test_senza_stima_lo_sconto_e_sulla_base_d_asta():
     html = _card_html(_asta(), {})
-    assert "sulla base d'asta" in html and "vs mercato" not in html
+    assert "sulla base d'asta" in html and "vs stima" not in html
 
 
 def test_quando():
