@@ -24,9 +24,9 @@ def affare_ottimo():
     }
 
 def trappola():
-    """Sconto apparente ma margine negativo dopo i costi."""
+    """Offerta quasi pari alla stima: con imposte e oneri si paga più di quanto vale."""
     return {
-        "prezzo_base": 47_000, "offerta_minima": 24_000, "valore_mercato": 47_000,
+        "prezzo_base": 47_000, "offerta_minima": 44_000, "valore_mercato": 47_000,
         "stato_occupazione": "OCCUPATO_DEBITORE", "stato_manutentivo": "MEDIOCRE",
         "costi_sanatoria": 5_000, "spese_condominiali_arretrate": 0,
         "quota_proprieta": "1/1 piena proprietà", "superficie_mq": 59,
@@ -41,11 +41,38 @@ def trappola():
 
 class TestStimaCosti:
     def test_costo_totale_somma_componenti(self):
-        c = stima_costi(affare_ottimo())
+        c = stima_costi({**affare_ottimo(), "stato_manutentivo": "MEDIOCRE",
+                         "costi_sanatoria": 4_000, "spese_condominiali_arretrate": 3_000,
+                         "stato_occupazione": "OCCUPATO_SENZA_TITOLO"})
+        somma = (c["prezzo_acquisto"] + c["spese_straordinarie"] + c["imposte"]
+                 + c["oneri_accessori"] + c["costo_possesso"])
+        assert abs(somma - c["costo_totale"]) < 1
+        # lavori, sanatoria, arretrati e liberazione sono già nella stima del
+        # perito: calcolati per mostrarli, non sottratti di nuovo
+        gia = c["sanatoria"] + c["debiti_condominiali"] + c["ristrutturazione"] + c["liberazione"]
+        assert c["costi_gia_in_stima"] == pytest.approx(gia, abs=1)
+        assert gia > 0 and c["costi_gia_in_stima_esclusi"] is True
+
+    def test_vecchio_modello_risottrae_tutti_i_costi(self, monkeypatch):
+        monkeypatch.setattr("scorer.COSTI_GIA_IN_STIMA", False)
+        c = stima_costi({**affare_ottimo(), "costi_sanatoria": 4_000,
+                         "stato_occupazione": "OCCUPATO_SENZA_TITOLO"})
         somma = (c["prezzo_acquisto"] + c["sanatoria"] + c["debiti_condominiali"]
                  + c["ristrutturazione"] + c["imposte"] + c["oneri_accessori"]
-                 + c["liberazione"])
+                 + c["liberazione"] + c["spese_straordinarie"] + c["costo_possesso"])
         assert abs(somma - c["costo_totale"]) < 1
+
+    def test_sconto_forte_su_stima_non_viene_affossato_dai_lavori(self):
+        """Caso reale 14/11/2026 (Busto Arsizio PVP-4630510): €60k su stima
+        €107k, da sistemare e occupato dal debitore. Col doppio conteggio
+        aveva score 28 e spariva dal report."""
+        asta = {"prezzo_base": 80_000, "offerta_minima": 60_000, "valore_mercato": 107_000,
+                "superficie_mq": 85, "stato_manutentivo": "MEDIOCRE",
+                "stato_occupazione": "OCCUPATO_DEBITORE", "quota_proprieta": "1/1",
+                "note_critiche": "", "analisi_pdf": True}
+        s, bd = calcola_score(asta)
+        assert bd["margine_pct"] > 25
+        assert s >= 60, f"score={s}"
 
     def test_ristrutturazione_per_stato(self):
         base = {"offerta_minima": 100_000, "superficie_mq": 100}
@@ -174,10 +201,21 @@ class TestRangeOrdinamento:
         scarsa = {**base, "qualita_posizione": "SCARSA", "distanza_stazione_km": 12}
         assert calcola_score(base)[0] > calcola_score(scarsa)[0]
 
-    def test_debiti_abbassano_score(self):
+    def test_arretrati_gia_nella_stima_non_abbassano_score(self):
+        base = affare_ottimo()
+        con_debiti = {**base, "spese_condominiali_arretrate": 20_000}
+        assert calcola_score(base)[0] == calcola_score(con_debiti)[0]
+
+    def test_debiti_abbassano_score_nel_vecchio_modello(self, monkeypatch):
+        monkeypatch.setattr("scorer.COSTI_GIA_IN_STIMA", False)
         base = affare_ottimo()
         con_debiti = {**base, "spese_condominiali_arretrate": 20_000}
         assert calcola_score(base)[0] > calcola_score(con_debiti)[0]
+
+    def test_straordinarie_deliberate_abbassano_score(self):
+        base = {**affare_ottimo(), "offerta_minima": 100_000}
+        con = {**base, "spese_straordinarie_deliberate": 15_000}
+        assert calcola_score(base)[0] > calcola_score(con)[0]
 
 
 # ─────────────────────────────────────────────────────────────

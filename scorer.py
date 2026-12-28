@@ -6,14 +6,17 @@ dell'operazione (quanto resta rispetto al valore di mercato dopo TUTTI i costi),
 poi lo si corregge per posizione, rischio occupazione e affidabilità del dato.
 
     costo_totale = prezzo_acquisto
-                 + costi_sanatoria
-                 + debiti_condominiali
-                 + ristrutturazione (€/mq per stato)
                  + imposte di registro
                  + oneri accessori (notaio/voltura)
-                 + costo/rischio di liberazione (occupazione)
+                 + costi di possesso (condominio + IMU) e straordinarie deliberate
 
     margine_% = (valore_mercato - costo_totale) / valore_mercato
+              = sconto netto rispetto alla stima del perito
+
+Lavori, sanatoria, arretrati condominiali e liberazione NON entrano nel
+margine: la stima del perito (valore "nello stato di fatto e di diritto") li ha
+già decurtati. Si calcolano comunque per mostrarli (budget lavori). Il vecchio
+modello che li risottraeva resta attivabile con COSTI_GIA_IN_STIMA=false.
 
 Score 0-100 (interpretabile e stabile nel tempo):
     55  Margine economico   (mappa il margine_% atteso)
@@ -33,7 +36,7 @@ from config import (
     COSTO_RISTRUTTURAZIONE_MQ, COSTO_RISTRUTTURAZIONE_DEFAULT_MQ,
     IMPOSTE_ACQUISTO_PCT, ONERI_ACCESSORI_EUR,
     COSTO_LIBERAZIONE, COSTO_LIBERAZIONE_DEFAULT, MARGINE_TARGET_PCT,
-    MESI_POSSESSO_STIMA, IMU_MOLTIPLICATORE, IMU_ALIQUOTA,
+    MESI_POSSESSO_STIMA, IMU_MOLTIPLICATORE, IMU_ALIQUOTA, COSTI_GIA_IN_STIMA,
 )
 
 # Punti massimi per componente (somma = 100)
@@ -126,8 +129,14 @@ def stima_costi(asta: dict) -> dict:
     frazione_anno = MESI_POSSESSO_STIMA / 12.0
     possesso = (condo_annue + imu_annua) * frazione_anno
 
-    totale = (prezzo + sanatoria + debiti + straordinarie + ristrutturazione
-              + imposte + oneri + liberazione + possesso)
+    # Lavori, sanatoria, arretrati e liberazione sono già scontati nella stima
+    # del perito (vedi config.COSTI_GIA_IN_STIMA): si mostrano ma non si
+    # risottraggono. Imposte, oneri, possesso e straordinarie deliberate invece
+    # la stima non li vede.
+    gia_in_stima = sanatoria + debiti + ristrutturazione + liberazione
+    totale = prezzo + straordinarie + imposte + oneri + possesso
+    if not COSTI_GIA_IN_STIMA:
+        totale += gia_in_stima
     return {
         "prezzo_acquisto": round(prezzo, 0),
         "sanatoria": round(sanatoria, 0),
@@ -140,6 +149,8 @@ def stima_costi(asta: dict) -> dict:
         "costo_possesso": round(possesso, 0),
         "imu_annua": round(imu_annua, 0),
         "costo_totale": round(totale, 0),
+        "costi_gia_in_stima": round(gia_in_stima, 0),
+        "costi_gia_in_stima_esclusi": COSTI_GIA_IN_STIMA,
     }
 
 

@@ -411,6 +411,10 @@ with t4:
                         ("Liberazione", -bdj.get("liberazione", 0)),
                         ("Possesso (condo+IMU)", -bdj.get("costo_possesso", 0)),
                         ("Oneri", -bdj.get("oneri_accessori", 0))]
+                if bdj.get("costi_gia_in_stima_esclusi"):
+                    # già decurtati dal perito nella stima: non pesano sul margine
+                    gia = {"Ristrutturazione", "Debiti condom.", "Sanatoria", "Liberazione"}
+                    voci = [v for v in voci if v[0] not in gia]
                 fig = go.Figure(go.Waterfall(
                     orientation="v",
                     measure=["absolute"] + ["relative"] * len(voci) + ["total"],

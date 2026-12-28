@@ -2,6 +2,7 @@
 Contenuto delle card del report (HTML), senza renderizzare il PDF.
 """
 import sys, os
+from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from pdf_report import _badge_novita_html, _card_html, _ordina_per_convenienza, _quando, prepara_novita
@@ -54,3 +55,19 @@ def test_prezzo_in_evidenza_dichiarato_come_offerta_minima():
 def test_senza_offerta_minima_nessuna_etichetta():
     html = _card_html(_asta(offerta_minima=None), {})
     assert "Offerta minima" not in html
+
+
+def test_annuncio_vecchio_che_entra_nel_report_non_e_nuovo():
+    from pdf_report import annuncio_recente
+    adesso = datetime(2026, 12, 28, 12, 0, tzinfo=timezone.utc)
+    assert annuncio_recente({"prima_vista": "2026-12-25T08:00:00"}, adesso=adesso)
+    assert annuncio_recente({"prima_vista": "2026-12-25T08:00:00+00:00"}, adesso=adesso)
+    assert not annuncio_recente({"prima_vista": "2026-11-14T13:20:00.123456+00:00"}, adesso=adesso)
+    # senza data si comporta come prima: nuovo
+    assert annuncio_recente({}, adesso=adesso)
+
+
+def test_badge_distingue_nuovo_annuncio_da_nuovo_nel_report():
+    novita = prepara_novita({"PVP-1"}, [], entrati={"PVP-2"})
+    assert "Nuovo annuncio" in _badge_novita_html(novita["PVP-1"])
+    assert "Nuovo nel report" in _badge_novita_html(novita["PVP-2"])

@@ -256,6 +256,14 @@ COSTO_LIBERAZIONE = {
 }
 COSTO_LIBERAZIONE_DEFAULT = 2500          # occupazione ignota
 
+# La stima del perito è il valore "nello stato di fatto e di diritto" (art. 568
+# c.p.c.): è GIÀ decurtata di lavori, regolarizzazioni/sanatorie, spese
+# condominiali insolute e stato di occupazione. Sottrarre di nuovo quei costi
+# dal margine li conta due volte e affossa lotti buoni (dati 14/11/2026: Busto
+# Arsizio €60k su stima €107k aveva score 28). Con True restano fuori dal
+# margine (vengono solo mostrati); False = vecchio modello, tutti sottratti.
+COSTI_GIA_IN_STIMA = _env_bool("COSTI_GIA_IN_STIMA", True)
+
 # Margine % (vs valore di mercato) che mappa al punteggio economico pieno
 MARGINE_TARGET_PCT = 0.35   # ≥35% di margine → punti economici massimi
 

@@ -390,3 +390,48 @@ class TestRibassoBanner:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "--tb=short"])
+
+
+# ─────────────────────────────────────────────────────────────
+# TEST: riassunto delle migliori nel messaggio che precede i PDF
+# ─────────────────────────────────────────────────────────────
+
+class TestRiassuntoTop:
+    ADESSO = datetime(2026, 12, 28, 10, 0)
+
+    def _asta(self, codice, score, prezzo, **extra):
+        return {"codice": codice, "comune": "busto-arsizio", "score": score,
+                "offerta_minima": prezzo, "termine_offerte": "15/01/2027 12:00",
+                "link_dettaglio": f"https://pvp.example/{codice}", **extra}
+
+    def test_ordina_per_score_e_a_parita_per_prezzo(self):
+        from notifier import riassunto_top
+        aste = [self._asta("A", 70, 90_000), self._asta("B", 85, 120_000),
+                self._asta("C", 70, 50_000), self._asta("D", 40, 10_000)]
+        testo = riassunto_top(aste, n=3, adesso=self.ADESSO)
+        righe = testo.splitlines()
+        assert len(righe) == 3
+        assert "pvp.example/B" in righe[0]
+        assert "pvp.example/C" in righe[1]   # stesso score di A, costa meno
+        assert "pvp.example/A" in righe[2]
+
+    def test_esclude_le_aste_con_termine_scaduto(self):
+        from notifier import riassunto_top
+        aste = [self._asta("X", 90, 50_000, termine_offerte="27/12/2026 12:00"),
+                self._asta("Y", 60, 50_000)]
+        testo = riassunto_top(aste, adesso=self.ADESSO)
+        assert "pvp.example/X" not in testo and "pvp.example/Y" in testo
+
+    def test_mostra_stima_e_sconto_netto(self):
+        from notifier import riassunto_top
+        a = self._asta("Z", 83, 60_000, valore_mercato=107_000,
+                       score_breakdown={"margine_riferimento": "valore_mercato", "margine_pct": 33.8})
+        testo = riassunto_top([a], adesso=self.ADESSO)
+        assert "Busto Arsizio" in testo
+        assert "€60.000 su stima €107.000" in testo
+        assert "sconto netto +34%" in testo
+        assert "entro 18 gg" in testo
+
+    def test_vuoto_se_non_ci_sono_aste(self):
+        from notifier import riassunto_top
+        assert riassunto_top([]) == ""

@@ -20,7 +20,8 @@ job cloud).
 import re
 import urllib.parse
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+from typing import Optional
 from html import escape as _esc
 
 from playwright.sync_api import sync_playwright
@@ -54,9 +55,36 @@ def _is_frazionata(quota: str) -> bool:
     return bool(m) and int(m.group(1)) < int(m.group(2))
 
 
-def prepara_novita(nuovi_codici: set, ribassi: list) -> dict:
-    """Mappa codice -> {tipo, pct, da} per evidenziare le novità della settimana."""
-    novita = {c: {"tipo": "nuovo"} for c in nuovi_codici}
+def annuncio_recente(asta: dict, giorni: int = 8, adesso: Optional[datetime] = None) -> bool:
+    """
+    True se l'annuncio è stato visto per la prima volta negli ultimi `giorni`.
+    "Mai notificato" non basta per dire "nuovo": un lotto pubblicato da mesi
+    entra nel report anche quando ne cambia lo score (nuova perizia letta,
+    modello aggiornato) e chiamarlo "Nuovo annuncio" sarebbe falso.
+    Senza data di prima vista si considera nuovo, come prima.
+    """
+    vista = asta.get("prima_vista")
+    if not vista:
+        return True
+    try:
+        quando = datetime.fromisoformat(str(vista).replace("Z", "+00:00"))
+    except ValueError:
+        return True
+    # Supabase restituisce date con fuso, i test e datetime.now() no: si
+    # confronta tutto senza fuso (un'ora di scarto non conta su 8 giorni).
+    def _senza_fuso(d: datetime) -> datetime:
+        return d.astimezone(timezone.utc).replace(tzinfo=None) if d.tzinfo else d
+    adesso = _senza_fuso(adesso or datetime.now(timezone.utc))
+    return adesso - _senza_fuso(quando) <= timedelta(days=giorni)
+
+
+def prepara_novita(nuovi_codici: set, ribassi: list, entrati: set = frozenset()) -> dict:
+    """
+    Mappa codice -> {tipo, pct, da} per evidenziare le novità della settimana.
+    `entrati`: annunci non nuovi che compaiono nel report per la prima volta.
+    """
+    novita = {c: {"tipo": "entrato"} for c in entrati}
+    novita.update({c: {"tipo": "nuovo"} for c in nuovi_codici})
     for r in ribassi:
         novita[r["codice"]] = {
             "tipo": "ribasso",
@@ -75,6 +103,8 @@ def _badge_novita_html(info: dict) -> str:
         return ""
     if info["tipo"] == "nuovo":
         return '<span class="badge badge-nuovo">Nuovo annuncio</span>'
+    if info["tipo"] == "entrato":
+        return '<span class="badge badge-nuovo">Nuovo nel report</span>'
     # _ribasso_pct è positivo (quanto è sceso): col formato :+ usciva "+10%"
     return (f'<span class="badge badge-ribasso">Ribassato −{abs(info["pct"]):.0f}% '
             f'(prima €{info["da"]:,.0f})</span>')
@@ -142,9 +172,17 @@ def _card_html(asta: dict, novita: dict) -> str:
         colore = "#34d399" if margine_pct >= 15 else ("#fbbf24" if margine_pct >= 0 else "#f87171")
         roi = bd.get("roi_pct")
         roi_str = f" · ROI {roi:+.0f}%" if roi is not None else ""
+        rif = "stima" if bd.get("margine_riferimento") == "valore_mercato" else "base d'asta"
         righe_extra.append(
-            f'<div class="riga"><b style="color:{colore}">Margine €{margine_eur:,.0f} '
-            f'({margine_pct:+.0f}%)</b>{roi_str}</div>')
+            f'<div class="riga"><b style="color:{colore}">Sconto netto vs {rif} '
+            f'€{margine_eur:,.0f} ({margine_pct:+.0f}%)</b>{roi_str}</div>')
+        # Lavori: il perito li ha già scontati dalla stima, quindi non pesano
+        # sullo sconto, ma sono soldi da avere pronti dopo l'acquisto.
+        lavori = bd.get("ristrutturazione") or 0
+        if bd.get("costi_gia_in_stima_esclusi") and lavori > 0 and asta.get("stato_manutentivo"):
+            righe_extra.append(
+                f'<div class="riga muted">Budget lavori indicativo ~€{lavori:,.0f} '
+                f'(già considerato dal perito nella stima)</div>')
 
     occ_map = {"LIBERO": "Libero", "OCCUPATO_DEBITORE": "Occupato dal debitore",
                "OCCUPATO_SENZA_TITOLO": "Occupato senza titolo",

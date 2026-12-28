@@ -221,13 +221,16 @@ def _formatta_asta(asta: dict, rank: int) -> str:
     costo_totale = bd.get("costo_totale")
     if margine_eur is not None and margine_pct is not None:
         seg = "🟢" if margine_pct >= 15 else ("🟡" if margine_pct >= 0 else "🔴")
+        rif = "stima" if bd.get("margine_riferimento") == "valore_mercato" else "base d'asta"
         economia_line = (
-            f"\n    {seg} <b>Margine: €{margine_eur:,.0f} ({margine_pct:+.0f}%)</b>"
+            f"\n    {seg} <b>Sconto netto vs {rif}: €{margine_eur:,.0f} ({margine_pct:+.0f}%)</b>"
         )
         if costo_totale:
             roi = bd.get("roi_pct")
             roi_str = f" · ROI {roi:+.0f}%" if roi is not None else ""
-            economia_line += f"\n    💼 Costo tutto incluso: €{costo_totale:,.0f}{roi_str}"
+            etichetta = ("Costo con imposte e oneri" if bd.get("costi_gia_in_stima_esclusi")
+                         else "Costo tutto incluso")
+            economia_line += f"\n    💼 {etichetta}: €{costo_totale:,.0f}{roi_str}"
 
     # Occupazione
     occ_map = {
@@ -354,6 +357,40 @@ def _termine_scaduto(asta: dict, adesso: Optional[datetime] = None) -> bool:
     if not re.search(r"\d{1,2}:\d{2}", str(testo)):
         scadenza = scadenza.replace(hour=23, minute=59, second=59)
     return scadenza < (adesso or datetime.now())
+
+
+def riassunto_top(aste: list, n: int = 3, adesso: Optional[datetime] = None) -> str:
+    """
+    Le n aste migliori in poche righe, da mettere nel messaggio che precede i
+    PDF: su mobile si vede subito cosa vale la pena aprire. Ordine: score, poi
+    prezzo più basso a parità (budget limitato).
+    """
+    giocabili = [a for a in aste if not _termine_scaduto(a, adesso)]
+    giocabili.sort(key=lambda a: (-(a.get("score") or 0),
+                                  a.get("offerta_minima") or a.get("prezzo_base") or float("inf")))
+    righe = []
+    for i, a in enumerate(giocabili[:n], 1):
+        comune = (a.get("comune") or "?").replace("-", " ").title()
+        prezzo = a.get("offerta_minima") or a.get("prezzo_base")
+        icona = {"montagna": "⛰️ ", "mare": "🌊 "}.get(a.get("categoria_localita"), "🏠 ")
+        riga = f"{i}. {icona}<b>{comune}</b>"
+        if prezzo:
+            riga += f" — €{prezzo:,.0f}".replace(",", ".")
+        bd = a.get("score_breakdown") or {}
+        stima = a.get("valore_mercato")
+        if stima and prezzo and bd.get("margine_riferimento") == "valore_mercato":
+            riga += f" su stima €{stima:,.0f}".replace(",", ".")
+        if bd.get("margine_pct") is not None:
+            riga += f" (sconto netto {bd['margine_pct']:+.0f}%)"
+        riga += f" · score {a.get('score') or 0:.0f}"
+        g = giorni_rimanenti(a.get("termine_offerte"), adesso)
+        if g is not None:
+            riga += f" · offerte {'oggi' if g == 0 else 'domani' if g == 1 else f'entro {g} gg'}"
+        link = a.get("link_dettaglio")
+        if link:
+            riga += f' · <a href="{link}">scheda</a>'
+        righe.append(riga)
+    return "\n".join(righe)
 
 
 def aste_notificabili(aste: list) -> list:

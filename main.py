@@ -46,8 +46,10 @@ from geocoding import geocodifica
 # dentro il loro try. Un import in testa al file che fallisce uccide il run
 # prima ancora di poter mandare l'errore su Telegram (successo dal 31/7 al
 # 2/10/2026: curl_cffi mancava nel job cloud).
-from notifier import send_start, send_digest, send_error, send_document, send_message, aste_notificabili
-from pdf_report import genera_report_lombardia, genera_report_vacanza, prepara_novita
+from notifier import (send_start, send_digest, send_error, send_document, send_message,
+                      aste_notificabili, riassunto_top)
+from pdf_report import (genera_report_lombardia, genera_report_vacanza, prepara_novita,
+                        annuncio_recente)
 
 # Flag da riga di comando
 SKIP_PDF = "--no-pdf" in sys.argv
@@ -410,7 +412,12 @@ def main():
                 nuovi_set = {a["codice"] for a in candidate} & codici_da_marcare
                 ribassi_giocabili = [r for r in ribassi
                                       if r["codice"] in codici_da_marcare and r["codice"] not in nuovi_set]
-                novita = prepara_novita(nuovi_set, ribassi_giocabili)
+                # Mai notificato ≠ nuovo: un annuncio vecchio entra nel report
+                # anche quando gli sale lo score (perizia letta, modello cambiato).
+                recenti = {a["codice"] for a in candidate
+                           if a["codice"] in nuovi_set and annuncio_recente(a)}
+                entrati = nuovi_set - recenti
+                novita = prepara_novita(recenti, ribassi_giocabili, entrati=entrati)
 
                 # Snapshot completo: tutte le aste attive sopra soglia, non scadute
                 snapshot = [a for a in db.get_aste_attive_complete()
@@ -421,7 +428,7 @@ def main():
                 for a in snapshot:
                     per_cat.get(a.get("categoria_localita") or "citta", per_cat["citta"]).append(a)
 
-                nuovi_settimana = len(nuovi_set)
+                nuovi_settimana = len(recenti)
                 ribassi_settimana = len(ribassi_giocabili)
 
                 with tempfile.TemporaryDirectory() as tmp:
@@ -434,9 +441,14 @@ def main():
 
                     testo = (
                         f"Report Aste — {datetime.now().strftime('%d/%m/%Y')}\n"
-                        f"{nuovi_settimana} nuovi annunci, {ribassi_settimana} ribassati questa settimana.\n"
+                        f"{nuovi_settimana} nuovi annunci, {ribassi_settimana} ribassati questa settimana"
+                        + (f", {len(entrati)} annunci già pubblicati entrati ora nel report" if entrati else "")
+                        + ".\n"
                         f"Due PDF in arrivo: Lombardia e Vacanza."
                     )
+                    top = riassunto_top(snapshot, n=3)
+                    if top:
+                        testo += "\n\n<b>Le migliori adesso</b>\n" + top
                     if avvisi:
                         testo += "\n\nDa sapere:\n" + "\n".join(f"⚠️ {a}" for a in avvisi)
                     send_message(testo)
