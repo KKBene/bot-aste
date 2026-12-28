@@ -468,3 +468,28 @@ class TestMultiproprieta:
         from notifier import aste_notificabili
         asta = {"codice": "X", "descrizione": "Appartamento al piano secondo con cantina e box auto"}
         assert aste_notificabili([asta]) == [asta]
+
+
+class TestDescrizioneNonAbitativa:
+    @pytest.mark.parametrize("descrizione", [
+        "Quota pari a 1000/1000 piena proprietà di deposito/magazzino categoria C/2 sito in Via Dogali",
+        "In Comune di SAVONA (SV), Via Pietragrossa 21, Località Madonna del Monte A) Locale di deposito attrezzi",
+        "terreno pertinenziale di mq 2460",
+        "Immobile ad uso ufficio su due piani",
+    ])
+    def test_esclude(self, descrizione):
+        from notifier import aste_notificabili
+        assert aste_notificabili([{"codice": "X", "descrizione": descrizione}]) == []
+
+    @pytest.mark.parametrize("descrizione", [
+        "Piena proprietà 1/1 di porzione immobiliare così composta: due vani ad uso ripostiglio, "
+        "lavanderia, cucina e portico al piano terreno con annessa adiacente autorimessa",
+        "Piena proprietà di terreno di mq 2178 con casa agricola disposta su tre livelli",
+        "Locale garage pertinenziale all'appartamento posto al piano seminterrato",
+        "Per la piena ed intera proprietà: appartamento con cantina e box auto",
+        "Villa su due livelli (16,5 vani) di mq 437 oltre laboratorio di mq 210",
+    ])
+    def test_tiene_le_case(self, descrizione):
+        from notifier import aste_notificabili
+        asta = {"codice": "X", "descrizione": descrizione}
+        assert aste_notificabili([asta]) == [asta]

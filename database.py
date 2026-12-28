@@ -264,6 +264,10 @@ def aggiorna_coordinate(codice: str, lat: float, lng: float):
         {"posizione_lat": lat, "posizione_lng": lng}).eq("codice", codice).execute()
 
 
+def aggiorna_valore_mercato(codice: str, valore):
+    get_client().table("aste").update({"valore_mercato": valore}).eq("codice", codice).execute()
+
+
 def aggiorna_quota(codice: str, quota: str):
     get_client().table("aste").update({"quota_proprieta": quota}).eq("codice", codice).execute()
 

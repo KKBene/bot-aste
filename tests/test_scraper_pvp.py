@@ -464,6 +464,21 @@ class TestValoreMercatoPlausibile:
     def test_plausibilita(self, vm, pb, atteso):
         assert s.valore_mercato_plausibile(vm, pb) is atteso
 
+    @pytest.mark.parametrize("vm,pb,sup,atteso", [
+        (1_056_600, 29_250, 44, False),     # 36x la base: Santa Margherita 28/12/2026
+        (298_000, 64_800, 122, True),       # 4,6x: dopo 5-6 ribassi è possibile
+        (2_058_000, 510_000, 25, False),    # €82.000/m²: Cortina 28/12/2026
+        (2_841_169, 1_198_618, 357.6, True),  # villa da €7.900/m² (superficie parziale)
+        (900_000, None, 40, False),         # €22.500/m² anche senza base
+    ])
+    def test_stime_troppo_alte(self, vm, pb, sup, atteso):
+        assert s.valore_mercato_plausibile(vm, pb, superficie=sup) is atteso
+
+    def test_merge_scarta_la_stima_impossibile(self):
+        riga = {"prezzo_base": 29_250, "link_perizia": "x", "superficie_mq": 44}
+        dati = s.merge_deterministici({"valore_mercato": 1_056_600, "superficie_mq": 44}, riga)
+        assert dati["valore_mercato"] is None
+
     def test_da_avviso_stima_uguale_al_base_e_inaffidabile(self):
         """L'avviso non riporta la stima: vm==base è il prezzo base riletto."""
         assert s.valore_mercato_plausibile(22500, 22500, da_avviso=True) is False

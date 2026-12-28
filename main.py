@@ -39,9 +39,12 @@ if FONTE_ASTE == "astalegale":
 
     def correggi_quota(quota, descrizione):   # arbitro specifico dei dati PVP
         return quota
+
+    def valore_mercato_plausibile(*args, **kwargs):
+        return True
 else:
     from scraper_pvp import (run_scraper, merge_deterministici, cerca_perizia_astalegale, correggi_quota,
-                             comune_monitorato)
+                             comune_monitorato, valore_mercato_plausibile)
 from pdf_analyzer import PDFAnalyzer
 from scorer import calcola_score
 from geocoding import geocodifica
@@ -367,6 +370,18 @@ def main():
                     quote_corrette += 1
             if quote_corrette:
                 print(f"  ⚖️  Quote frazionate smentite dalla descrizione: {quote_corrette} corrette")
+
+            # Stime del perito impossibili già salvate (molte volte la base, o
+            # oltre €20.000/m²): falsi affari in cima al report. Meglio vuote.
+            stime_scartate = 0
+            for asta in aste_da_scorare:
+                vm = asta.get("valore_mercato")
+                if vm and not valore_mercato_plausibile(vm, asta.get("prezzo_base"),
+                                                        superficie=asta.get("superficie_mq")):
+                    print(f"  🚫 {asta['codice']}: stima €{vm:,.0f} implausibile, scartata")
+                    asta["valore_mercato"] = None
+                    db.aggiorna_valore_mercato(asta["codice"], None)
+                    stime_scartate += 1
 
             # Distanza dalla stazione per le case in Lombardia: la perizia quasi
             # mai la riporta (13 lotti su 149 a dicembre 2026) e senza, i punti

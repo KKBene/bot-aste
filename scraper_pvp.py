@@ -328,9 +328,18 @@ def _norm_data_asta(v: Optional[str]) -> Optional[str]:
 # 102-335k con la stessa stima di 15.198 €.
 _RAPPORTO_MAX_BASE_SU_STIMA = 3.0
 
+# Errore opposto: una "stima" molte volte sopra la base. Dopo 7 ribassi del 25%
+# la base vale ~1/7,5 della stima, quindi oltre 8x non è uno sconto ma un
+# importo sbagliato (perizia unica per più lotti, valore di una villa
+# attribuito a un box). Caso reale 28/12/2026: Santa Margherita, base €29.250,
+# "stima" €1.056.600. Stesso discorso per il €/m²: nemmeno Cortina o Portofino
+# superano €20.000/m² (Cortina, 28/12: €82.000/m² su un monolocale da 25 m²).
+_RAPPORTO_MAX_STIMA_SU_BASE = 8.0
+_EURO_MQ_MAX = 20_000
+
 
 def valore_mercato_plausibile(valore_mercato, prezzo_base,
-                              da_avviso: bool = False) -> bool:
+                              da_avviso: bool = False, superficie=None) -> bool:
     """
     False se la stima è incompatibile col prezzo base al punto da essere quasi
     certamente un errore di estrazione. Meglio nessun valore che uno falso: uno
@@ -345,8 +354,13 @@ def valore_mercato_plausibile(valore_mercato, prezzo_base,
     vm, pb = _to_float(valore_mercato), _to_float(prezzo_base)
     if not vm or vm <= 0:
         return False
+    sup = _to_float(superficie)
+    if sup and sup > 0 and vm / sup > _EURO_MQ_MAX:
+        return False
     if not pb or pb <= 0:
         return True          # senza prezzo base non abbiamo modo di giudicare
+    if vm / pb > _RAPPORTO_MAX_STIMA_SU_BASE:
+        return False
     if da_avviso and abs(vm - pb) / pb < 0.02:
         return False
     return pb / vm <= _RAPPORTO_MAX_BASE_SU_STIMA
@@ -476,7 +490,8 @@ def merge_deterministici(dati_llm: dict, riga_db: dict) -> dict:
     # severo: l'avviso non contiene la stima del perito.
     da_avviso = not riga_db.get("link_perizia")
     if not valore_mercato_plausibile(dati_llm.get("valore_mercato"),
-                                     riga_db.get("prezzo_base"), da_avviso):
+                                     riga_db.get("prezzo_base"), da_avviso,
+                                     superficie=dati_llm.get("superficie_mq")):
         dati_llm["valore_mercato"] = None
     # quota: la descrizione ufficiale batte la regex quando dichiara l'intero
     quota = correggi_quota(dati_llm.get("quota_proprieta"), riga_db.get("descrizione"))

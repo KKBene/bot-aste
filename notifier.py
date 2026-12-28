@@ -416,6 +416,24 @@ def tipologia_non_residenziale(asta: dict) -> bool:
 _MULTIPROPRIETA = re.compile(r"multipropriet|godimento[^.]{0,60}(turnari|ciclic)|time.?shar", re.I)
 
 
+# La tipologia la decide l'LLM e a volte sbaglia: Santa Margherita PVP-4658614,
+# "deposito/magazzino categoria C/2" nella descrizione ufficiale, classificato
+# "appartamento A/3" con score 80. Se l'inizio della descrizione nomina solo
+# beni non abitativi, il lotto non è una casa.
+_DESC_NON_ABITATIVO = re.compile(
+    r"\b(deposit|magazzin|garage|box|autorimess|posto auto|(?<!piano )terren|negozi|uffic|"
+    r"laborator|capannon|locale commerciale)\w*", re.I)
+_DESC_ABITATIVO = re.compile(
+    r"\b(appartament|abitazion|abitativ|alloggi|vill[ae]|villett|casa|case|attico|"
+    r"mansard|monolocal|bilocal|trilocal|quadrilocal|chalet|baita|rustic|cascin|"
+    r"residenzial|cucin|camer[ae]|soggiorn)\w*", re.I)
+
+
+def descrizione_non_abitativa(asta: dict) -> bool:
+    inizio = " ".join((asta.get("descrizione") or "").split())[:220]
+    return bool(_DESC_NON_ABITATIVO.search(inizio)) and not _DESC_ABITATIVO.search(inizio)
+
+
 def e_multiproprieta(asta: dict) -> bool:
     return bool(_MULTIPROPRIETA.search(asta.get("descrizione") or ""))
 
@@ -424,7 +442,8 @@ def aste_notificabili(aste: list) -> list:
     """Tiene le aste ancora giocabili (termine offerte non scaduto) che sono case
     acquistabili: niente lotti non residenziali né multiproprietà."""
     return [a for a in aste if not _termine_scaduto(a)
-            and not tipologia_non_residenziale(a) and not e_multiproprieta(a)]
+            and not tipologia_non_residenziale(a) and not descrizione_non_abitativa(a)
+            and not e_multiproprieta(a)]
 
 
 def send_digest(top_aste: list, statistiche: dict) -> bool:
