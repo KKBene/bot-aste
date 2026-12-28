@@ -7,17 +7,24 @@ on:
     - cron: "0 6 * * 5"
   workflow_dispatch: {}   # avvio manuale dal tab "Actions"
 
+permissions:
+  contents: read
+  actions: write   # per il keepalive dello schedule (ultimo step)
+
 jobs:
   run:
-    runs-on: ubuntu-latest
+    # Versione fissata: ubuntu-latest passa a Ubuntu 26 dal 19/10/2026 e
+    # `playwright install --with-deps` dipende dai pacchetti della distro.
+    runs-on: ubuntu-24.04
     # Il run completo ora include, oltre allo scraping: fonte IVG, geocoding
     # degli indirizzi nuovi e stima di mercato (più pagine di annunci per
-    # comune). Margine ampio per non far scadere il job a metà.
+    # comune). Margine ampio per non far scadere il job a metà; l'analisi PDF
+    # ha comunque un budget suo (PDF_BUDGET_MINUTI) perché il report parta.
     timeout-minutes: 50
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -44,3 +51,29 @@ jobs:
           PDF_SCAN_ANALYSIS_MODE: mistral
           SYNC_TO_SHEETS: "false"   # in cloud i dati vivono su Supabase + dashboard
         run: python main.py --no-sheet
+
+      # Se il bot muore prima di poter scrivere su Telegram (import rotto,
+      # dipendenza mancante, job ucciso dal timeout) l'avviso parte da qui:
+      # dal 31/7 al 2/10/2026 dieci run sono falliti senza che nessuno lo sapesse.
+      - name: Avvisa su Telegram se il run non è andato a buon fine
+        if: failure() || cancelled()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          curl -sS -o /dev/null -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=❌ Bot Aste: il run settimanale non è andato a buon fine, il report potrebbe non essere arrivato. Log: ${RUN_URL}"
+
+      # GitHub disattiva gli schedule dei repo senza commit da 60 giorni
+      # (successo a ottobre 2026: stato "disabled_inactivity"). Riabilitare il
+      # workflow via API a ogni run azzera il conteggio.
+      - name: Keepalive dello schedule
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -sS -o /dev/null -w "keepalive HTTP %{http_code}\n" -X PUT \
+            -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/bot.yml/enable"

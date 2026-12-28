@@ -54,11 +54,6 @@ def _is_frazionata(quota: str) -> bool:
     return bool(m) and int(m.group(1)) < int(m.group(2))
 
 
-def _termine_scaduto(asta: dict) -> bool:
-    g = giorni_rimanenti(asta.get("termine_offerte"))
-    return g is not None and g < 0
-
-
 def prepara_novita(nuovi_codici: set, ribassi: list) -> dict:
     """Mappa codice -> {tipo, pct, da} per evidenziare le novità della settimana."""
     novita = {c: {"tipo": "nuovo"} for c in nuovi_codici}
@@ -80,7 +75,8 @@ def _badge_novita_html(info: dict) -> str:
         return ""
     if info["tipo"] == "nuovo":
         return '<span class="badge badge-nuovo">Nuovo annuncio</span>'
-    return (f'<span class="badge badge-ribasso">Ribassato {info["pct"]:+.0f}% '
+    # _ribasso_pct è positivo (quanto è sceso): col formato :+ usciva "+10%"
+    return (f'<span class="badge badge-ribasso">Ribassato −{abs(info["pct"]):.0f}% '
             f'(prima €{info["da"]:,.0f})</span>')
 
 
@@ -107,6 +103,12 @@ def _card_html(asta: dict, novita: dict) -> str:
             sconto_html = f'<span class="sconto">-{pct:.0f}% sulla base d\'asta</span>'
     sup = asta.get("superficie_mq")
     mq_html = f'<span class="mq">€{prezzo / sup:,.0f}/mq</span>' if sup and sup > 0 and prezzo > 0 else ""
+    # Il prezzo in evidenza è l'offerta minima (di norma il 75% della base):
+    # senza dirlo si legge come base d'asta, che è invece il prezzo di gara.
+    base = asta.get("prezzo_base")
+    base_html = ""
+    if asta.get("offerta_minima") and base and base > prezzo:
+        base_html = f'<div class="riga muted">Offerta minima · base d\'asta <b>€{base:,.0f}</b></div>'
 
     righe_extra = []
 
@@ -188,7 +190,7 @@ def _card_html(asta: dict, novita: dict) -> str:
         righe_extra.append(
             f'<div class="riga">Offerte entro <b>{_esc(str(termine))}</b> '
             f'<span style="color:{urg_hex};font-weight:700">'
-            f'{f"(tra {g}gg)" if g is not None else ""}</span></div>')
+            f'{_quando(g)}</span></div>')
 
     link_parts = []
     if asta.get("link_dettaglio"):
@@ -225,10 +227,17 @@ def _card_html(asta: dict, novita: dict) -> str:
           </div>
         </div>
         <div class="prezzo">€{prezzo:,.0f} {sconto_html} {mq_html}</div>
+        {base_html}
         {''.join(righe_extra)}
         <div class="links">{' &nbsp;·&nbsp; '.join(link_parts)}</div>
       </div>
     </div>'''
+
+
+def _quando(giorni) -> str:
+    if giorni is None:
+        return ""
+    return "(oggi)" if giorni == 0 else ("(domani)" if giorni == 1 else f"(tra {giorni}gg)")
 
 
 def _sezione_html(chiave: str, aste: list, novita: dict) -> str:

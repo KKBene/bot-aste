@@ -59,14 +59,27 @@ GEMINI_MODEL = _env("GEMINI_MODEL", "gemini-flash-latest")
 GEMINI_MODEL_FALLBACK = _env("GEMINI_MODEL_FALLBACK", "gemini-flash-lite-latest")
 
 # ────────────────────────────────────────────────
-# GROQ (backup gratuito se Gemini esaurisce quota)
-# 14.400 req/giorno gratis — registrati su console.groq.com
+# GROQ (provider principale per il testo delle perizie)
+# Free tier a ottobre 2026: 1.000 richieste/giorno e 8.000 token/minuto per
+# modello — registrati su console.groq.com
 # ────────────────────────────────────────────────
 GROQ_API_KEY = _env("GROQ_API_KEY")
-# "meta-llama/llama-4-scout-17b-16e-instruct" era un modello preview, dismesso
-# da Groq (chiamate falliscono con 404 model_not_found). llama-3.3-70b-versatile
-# è nel catalogo corrente — verificato via GET /openai/v1/models il 24/7/2026.
-GROQ_MODEL = _env("GROQ_MODEL", "llama-3.3-70b-versatile")
+# Groq ritira i modelli senza preavviso: llama-4-scout a luglio, poi
+# llama-3.3-70b-versatile (404 model_not_found a ottobre 2026). Ogni volta il
+# fallback su Gemini ha nascosto il guasto finché il job non andava in timeout.
+# Ora c'è una lista in ordine di preferenza: all'avvio si tengono solo i
+# modelli ancora in catalogo e, su rate limit, si passa al successivo (ogni
+# modello ha la sua quota al minuto). Ordine dal benchmark su 8 perizie reali
+# dell'8/10/2026: qwen e gpt-oss-120b equivalenti, qwen consuma meno token;
+# gpt-oss-20b sbaglia più spesso la superficie, quindi ultimo.
+# GROQ_MODEL (singolo, storico) se impostato va in testa alla lista.
+GROQ_MODELS = [m.strip() for m in (
+    [_env("GROQ_MODEL")] if _env("GROQ_MODEL") else []
+) + _env("GROQ_MODELS", "qwen/qwen3.8-27b,openai/gpt-oss-120b,openai/gpt-oss-20b").split(",")
+    if m.strip()]
+# Token di output massimi: l'estrazione JSON ne usa 250-950 (gpt-oss conta
+# anche il ragionamento). Pesano sul limite di 8.000 token/minuto del free tier.
+GROQ_MAX_TOKENS = int(_env("GROQ_MAX_TOKENS", "1200") or "1200")
 
 # ────────────────────────────────────────────────
 # MISTRAL OCR (opzionale per PDF scansionati)
@@ -78,7 +91,11 @@ MISTRAL_OCR_MODEL = _env("MISTRAL_OCR_MODEL", "mistral-ocr-latest")
 # - "groq": testo estratto → Groq, fallback Gemini
 # - "gemini": testo estratto → Gemini, fallback Groq
 PDF_TEXT_PROVIDER = _env("PDF_TEXT_PROVIDER", "groq").lower()
-GROQ_MAX_PROMPT_CHARS = int(_env("GROQ_MAX_PROMPT_CHARS", "18000") or "18000")
+# Testo della perizia passato a Groq. Il free tier ha un tetto di 8.000
+# token/minuto per richiesta (prompt + max_tokens): con 18.000 caratteri le
+# richieste venivano rifiutate con 413. 13.000 + il template (~5.700) stanno
+# a ~6.400 token; se una perizia densa di cifre sfora, il testo si riduce.
+GROQ_MAX_PROMPT_CHARS = int(_env("GROQ_MAX_PROMPT_CHARS", "13000") or "13000")
 USE_MISTRAL_OCR = _env_bool("USE_MISTRAL_OCR", True)
 # Per PDF scansionati:
 # - "gemini": usa solo Gemini Vision (baseline validata)
@@ -192,6 +209,15 @@ SCRAPER_TIMEOUT = 30000   # ms (30s timeout Playwright)
 MAX_PDF_PAGES = 15
 MAX_PDF_CHARS = 50_000    # Tronca testo PDF a questo limite per Gemini
 PDF_RETRY_ATTEMPTS = 2
+
+# Tempo massimo dedicato all'analisi PDF in un run. Il job cloud ha un timeout
+# di 50 minuti e il report si manda solo alla fine: un arretrato di perizie
+# (es. dopo settimane di fermo) non deve impedire che parta. I PDF non
+# analizzati restano in coda per il run successivo.
+PDF_BUDGET_MINUTI = float(_env("PDF_BUDGET_MINUTI", "25") or "25")
+# Attesa massima accettata su un rate limit. Oltre (quota giornaliera finita:
+# Gemini risponde "retry in 12h") il modello si salta per il resto del run.
+MAX_ATTESA_RATE_LIMIT_S = 90
 
 # Rilevamento PDF scansionati: se il testo reale (al netto del watermark
 # astalegale.net) è sotto queste soglie, il PDF è una scansione → Gemini Vision.

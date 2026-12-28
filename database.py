@@ -3,18 +3,30 @@ Supabase database layer.
 Tutte le operazioni CRUD sulle aste passano da qui.
 """
 import json
+import socket
+import urllib.parse
 from datetime import datetime
 from typing import Optional
-from supabase import create_client, Client
+
+import httpx
+from supabase import create_client, Client, ClientOptions
 from config import SUPABASE_URL, SUPABASE_KEY
 
 _client: Optional[Client] = None
+
+# postgrest-py calcola un timeout di default ma crea la sessione httpx col
+# parametro grezzo (None, verificato nel sorgente di postgrest 2.28-2.33): le
+# richieste non scadono mai e una connessione morta bloccherebbe il run fino
+# al timeout del job. Con un client nostro la richiesta fallisce dopo 30 s,
+# l'errore si conta e il run prosegue.
+_TIMEOUT = httpx.Timeout(30.0, connect=10.0)
 
 
 def get_client() -> Client:
     global _client
     if _client is None:
-        _client = create_client(SUPABASE_URL, SUPABASE_KEY)
+        _client = create_client(SUPABASE_URL, SUPABASE_KEY,
+                                options=ClientOptions(httpx_client=httpx.Client(timeout=_TIMEOUT)))
     return _client
 
 
@@ -178,6 +190,18 @@ def marca_scadute() -> int:
     return len(scadute)
 
 
+def marca_fuori_zona(codici: list) -> int:
+    """
+    Toglie dal giro gli annunci di comuni non seguiti: non verrebbero mai più
+    rivisti dallo scrape, quindi resterebbero 'attivo' (e nel report) per
+    sempre. Stato distinto da sparito/venduto: non dice nulla sull'asta.
+    """
+    if not codici:
+        return 0
+    get_client().table("aste").update({"stato_annuncio": "fuori_zona"}).in_("codice", codici).execute()
+    return len(codici)
+
+
 def _data_asta_passata(data_asta: Optional[str]) -> bool:
     """True se la data asta (formato 'DD/MM/YYYY ...') è già passata."""
     if not data_asta:
@@ -277,7 +301,8 @@ def get_aste_da_analizzare() -> list:
         get_client()
         .table("aste")
         .select("codice, link_perizia, link_avviso_vendita, link_dettaglio, "
-                "prezzo_base, valore_mercato, superficie_mq, stato_occupazione")
+                "prezzo_base, valore_mercato, superficie_mq, stato_occupazione, "
+                "comune, indirizzo_immobile, categoria_localita")
         .eq("analisi_pdf", False)
         .eq("stato_annuncio", "attivo")
         .execute()
@@ -381,11 +406,33 @@ def get_aste_ribassate_da_notificare(soglia_pct: float = 5.0) -> list:
 # RUNS (log esecuzioni)
 # ─────────────────────────────────────────────────────────────
 
+def _host_risolve(host: str) -> bool:
+    try:
+        socket.gethostbyname(host)
+        return True
+    except OSError:
+        return False
+
+
 def start_run() -> str:
-    res = get_client().table("runs").insert({
-        "started_at": datetime.now().isoformat(),
-        "status": "running",
-    }).execute()
+    """Prima scrittura del run: se il DB non risponde, dice perché in chiaro."""
+    try:
+        res = get_client().table("runs").insert({
+            "started_at": datetime.now().isoformat(),
+            "status": "running",
+        }).execute()
+    except httpx.ConnectError as e:
+        # Il piano gratuito mette in pausa i progetti dopo una settimana senza
+        # attività e il loro dominio smette di risolversi (successo a novembre
+        # 2026, dopo settimane di job cloud fermi). L'errore grezzo
+        # "nodename nor servname provided" su Telegram non direbbe nulla.
+        host = urllib.parse.urlparse(SUPABASE_URL).hostname or ""
+        if host and not _host_risolve(host) and _host_risolve("supabase.com"):
+            progetto = host.split(".")[0]
+            raise RuntimeError(
+                "Database Supabase in pausa per inattività (piano gratuito): "
+                f"riattivalo da https://supabase.com/dashboard/project/{progetto}") from e
+        raise
     return res.data[0]["id"]
 
 

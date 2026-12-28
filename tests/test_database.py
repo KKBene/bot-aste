@@ -25,10 +25,14 @@ def supabase_configurato() -> bool:
     )
 
 
-pytestmark = pytest.mark.skipif(
-    not supabase_configurato(),
-    reason="SUPABASE_KEY non configurata — imposta la service_role key in config.py",
-)
+# scrive (e poi cancella) righe TEST_ sul database di produzione
+pytestmark = [
+    pytest.mark.network,
+    pytest.mark.skipif(
+        not supabase_configurato(),
+        reason="SUPABASE_KEY non configurata — imposta la service_role key in config.py",
+    ),
+]
 
 
 # ─────────────────────────────────────────────────────────────

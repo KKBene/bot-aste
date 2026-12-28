@@ -158,6 +158,7 @@ class TestParsingHTML:
 # INTEGRAZIONE REALE (deselezionabile)
 # ─────────────────────────────────────────────────────────────
 
+@pytest.mark.network
 class TestIntegrazioneReale:
     def test_cerca_comune_reale(self):
         """Su un comune noto deve restituire lotti con prezzi numerici."""

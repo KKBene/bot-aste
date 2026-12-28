@@ -16,7 +16,7 @@ import pytest
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 
-from pdf_analyzer import PDFAnalyzer, _hints_deterministici, _parse_euro
+from pdf_analyzer import PDFAnalyzer, _hints_deterministici, _parse_euro, fitz
 from config import GEMINI_API_KEY, GEMINI_MODEL
 
 # PDF pubblici per test (piccole perizie campione)
@@ -97,6 +97,7 @@ def analyzer():
 # TEST: download PDF
 # ─────────────────────────────────────────────────────────────
 
+@pytest.mark.network
 class TestDownloadPDF:
     def test_download_pdf_pubblico(self, analyzer):
         path = analyzer.scarica_pdf(PDF_TEST_PUBLIC)
@@ -126,7 +127,7 @@ class TestDownloadPDF:
         if path is None:
             pytest.skip("Download non disponibile")
         try:
-            import fitz
+            from pdf_analyzer import fitz
             doc = fitz.open(str(path))
             assert len(doc) > 0, "PDF senza pagine"
             doc.close()
@@ -138,6 +139,7 @@ class TestDownloadPDF:
 # TEST: estrazione testo
 # ─────────────────────────────────────────────────────────────
 
+@pytest.mark.network
 class TestEstrazioneTesto:
     def test_estrae_testo_da_pdf_pubblico(self, analyzer):
         path = analyzer.scarica_pdf(PDF_TEST_PUBLIC)
@@ -175,6 +177,7 @@ class TestEstrazioneTesto:
 # TEST: analisi Gemini (con testo sintetico)
 # ─────────────────────────────────────────────────────────────
 
+@pytest.mark.network
 class TestAnalisiGemini:
     def test_analisi_perizia_libera(self, analyzer):
         """Testo con immobile LIBERO deve dare stato_occupazione=LIBERO."""
@@ -526,6 +529,184 @@ class TestArbitraggio:
 
 
 # ─────────────────────────────────────────────────────────────
+# TEST: limiti dei provider — rotazione Groq e quote Gemini
+# ─────────────────────────────────────────────────────────────
+
+def _risposta(status, contenuto=None, headers=None, testo=""):
+    r = MagicMock()
+    r.status_code = status
+    r.headers = headers or {}
+    r.text = testo
+    if contenuto is not None:
+        r.json.return_value = {"choices": [{"message": {"content": json.dumps(contenuto)}}]}
+    return r
+
+
+class TestLimitiProvider:
+    OK = {"stato_occupazione": "LIBERO", "superficie_mq": 80, "valore_mercato": 100000}
+    MODELLI = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b"]
+
+    @pytest.fixture
+    def a(self):
+        a = PDFAnalyzer(GEMINI_API_KEY, GEMINI_MODEL)
+        a._modelli_groq = list(self.MODELLI)   # catalogo già risolto
+        return a
+
+    def _modelli_chiamati(self, mock_post):
+        return [c.kwargs["json"]["model"] for c in mock_post.call_args_list]
+
+    def test_429_passa_al_modello_successivo_senza_attendere(self, a):
+        risposte = [_risposta(429, headers={"retry-after": "40"}), _risposta(200, self.OK)]
+        with patch("pdf_analyzer.requests.post", side_effect=risposte) as post, \
+             patch("pdf_analyzer.time.sleep") as sleep:
+            dati = a._prova_groq("testo perizia")
+        assert dati["valore_mercato"] == 100000
+        assert self._modelli_chiamati(post) == self.MODELLI
+        sleep.assert_not_called()
+
+    def test_tutti_al_limite_attende_il_retry_after_piu_breve(self, a):
+        risposte = [_risposta(429, headers={"retry-after": "40"}),
+                    _risposta(429, headers={"retry-after": "12"}),
+                    _risposta(200, self.OK)]
+        with patch("pdf_analyzer.requests.post", side_effect=risposte), \
+             patch("pdf_analyzer.time.sleep") as sleep:
+            assert a._prova_groq("testo perizia") is not None
+        sleep.assert_called_once_with(13.0)
+
+    def test_quota_giornaliera_groq_esclude_il_modello(self, a):
+        risposte = [_risposta(429, headers={"retry-after": "3600"},
+                              testo="Rate limit reached on tokens per day (TPD)"),
+                    _risposta(200, self.OK), _risposta(200, self.OK)]
+        with patch("pdf_analyzer.requests.post", side_effect=risposte) as post, \
+             patch("pdf_analyzer.time.sleep"):
+            a._prova_groq("perizia 1")
+            a._prova_groq("perizia 2")
+        # il secondo PDF non riprova il modello esaurito
+        assert self._modelli_chiamati(post) == [self.MODELLI[0], self.MODELLI[1], self.MODELLI[1]]
+        assert any("quota giornaliera" in av for av in a.avvisi)
+
+    def test_413_riduce_il_testo_e_ritenta(self, a):
+        testo = "riga di perizia con valore di mercato\n" * 2000
+        risposte = [_risposta(413), _risposta(200, self.OK)]
+        with patch("pdf_analyzer.requests.post", side_effect=risposte) as post, \
+             patch("pdf_analyzer.time.sleep"):
+            assert a._prova_groq(testo) is not None
+        lunghezze = [len(c.kwargs["json"]["messages"][0]["content"]) for c in post.call_args_list]
+        assert lunghezze[1] < lunghezze[0]
+        assert self._modelli_chiamati(post) == [self.MODELLI[0]] * 2
+
+    def test_modello_ritirato_404_viene_saltato(self, a):
+        risposte = [_risposta(404), _risposta(200, self.OK)]
+        with patch("pdf_analyzer.requests.post", side_effect=risposte):
+            assert a._prova_groq("testo") is not None
+        assert self.MODELLI[0] in a._esauriti
+
+    def test_catalogo_scarta_i_modelli_ritirati_e_avvisa(self):
+        a = PDFAnalyzer(GEMINI_API_KEY, GEMINI_MODEL)
+        catalogo = MagicMock()
+        catalogo.json.return_value = {"data": [{"id": "openai/gpt-oss-120b"}]}
+        with patch("pdf_analyzer.GROQ_MODELS", self.MODELLI), \
+             patch("pdf_analyzer.requests.get", return_value=catalogo):
+            assert a._modelli_groq_disponibili() == ["openai/gpt-oss-120b"]
+        assert any("ritirati" in av and "qwen" in av for av in a.avvisi)
+
+    def test_gpt_oss_ragiona_poco(self):
+        assert PDFAnalyzer._payload_groq("openai/gpt-oss-120b", "p", "json_schema")["reasoning_effort"] == "low"
+        assert "reasoning_effort" not in PDFAnalyzer._payload_groq("qwen/qwen3.8-27b", "p", "json_schema")
+
+    # errore reale di Gemini a quota giornaliera finita (ottobre 2026)
+    ERRORE_GIORNALIERO = (
+        "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Quota exceeded for metric: "
+        "generate_content_free_tier_requests, limit: 20\\nPlease retry in 12h6m33.701315972s.', "
+        "'details': [{'quotaId': 'GenerateRequestsPerDayPerProjectPerModel-FreeTier'}, "
+        "{'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '43593s'}]}}")
+
+    def test_gemini_quota_giornaliera_non_dorme_12_ore(self, a):
+        a.client = MagicMock()
+        a.client.models.generate_content.side_effect = Exception(self.ERRORE_GIORNALIERO)
+        with patch("pdf_analyzer.time.sleep") as sleep:
+            assert a._prova_gemini_chain("prompt") is None
+            chiamate = a.client.models.generate_content.call_count
+            assert a._prova_gemini_chain("prompt") is None
+        sleep.assert_not_called()
+        # dal secondo PDF in poi i modelli esauriti non si chiamano più
+        assert a.client.models.generate_content.call_count == chiamate
+
+    def test_gemini_limite_al_minuto_attende_poco(self, a):
+        a.client = MagicMock()
+        ok = MagicMock(text=json.dumps(self.OK))
+        a.client.models.generate_content.side_effect = [
+            Exception("429 RESOURCE_EXHAUSTED 'retryDelay': '20s'"), ok]
+        with patch("pdf_analyzer.time.sleep") as sleep:
+            assert a._prova_modello("prompt", "gemini-x") is not None
+        sleep.assert_called_once_with(22)
+
+    @pytest.mark.parametrize("errore,secondi", [
+        ("'retryDelay': '43593s'", 43593),
+        ("Please retry in 12h6m33.7s.", 43593),
+        ("Please retry in 41.2s", 41),
+        ("nessuna indicazione", None),
+    ])
+    def test_parse_retry_delay(self, a, errore, secondi):
+        assert a._parse_retry_delay(errore) == secondi
+
+    def _pdf(self, tmp_path, pagine=1):
+        doc = fitz.open()
+        for i in range(pagine):
+            doc.new_page().insert_text((72, 72), f"pagina {i + 1}")
+        path = tmp_path / "scansione.pdf"
+        doc.save(str(path)); doc.close()
+        return path
+
+    def test_vision_sovraccarico_passa_subito_al_modello_successivo(self, a, tmp_path):
+        # run del 14/11/2026: flash-latest 503/504 su ogni chiamata, flash-lite ok
+        a.model = "gemini-flash-latest"
+        a.client = MagicMock()
+        ok = MagicMock(text=json.dumps(self.OK))
+        a.client.models.generate_content.side_effect = [
+            Exception("503 UNAVAILABLE. This model is currently experiencing high demand"), ok,
+            Exception("504 DEADLINE_EXCEEDED. Deadline expired"), ok,
+            ok]
+        pdf = self._pdf(tmp_path)
+        with patch("pdf_analyzer.GEMINI_MODEL_FALLBACK", "gemini-flash-lite-latest"), \
+             patch("pdf_analyzer.time.sleep") as sleep:
+            for _ in range(3):
+                assert a.analizza_pdf_nativo(pdf) is not None
+        modelli = [c.kwargs["model"] for c in a.client.models.generate_content.call_args_list]
+        # nessun secondo tentativo sul modello intasato, e dal terzo PDF lo si salta
+        assert modelli == ["gemini-flash-latest", "gemini-flash-lite-latest",
+                           "gemini-flash-latest", "gemini-flash-lite-latest",
+                           "gemini-flash-lite-latest"]
+        assert "gemini-flash-latest" in a._esauriti
+        sleep.assert_not_called()
+
+    def test_testo_sovraccarico_non_ritenta_lo_stesso_modello(self, a):
+        a.client = MagicMock()
+        a.client.models.generate_content.side_effect = Exception("504 DEADLINE_EXCEEDED")
+        with patch("pdf_analyzer.time.sleep") as sleep:
+            assert a._prova_modello("prompt", "gemini-x") is None
+        assert a.client.models.generate_content.call_count == 1
+        sleep.assert_not_called()
+
+    def test_pdf_pesante_ritagliato_alle_pagine_lette(self, a, tmp_path):
+        from config import MAX_PDF_PAGES
+        dati = a._ritaglia_pdf(self._pdf(tmp_path, pagine=MAX_PDF_PAGES + 5))
+        assert len(fitz.open(stream=dati, filetype="pdf")) == MAX_PDF_PAGES
+
+    def test_mistral_ocr_fuori_piano_non_si_ritenta(self, a, tmp_path):
+        pdf = tmp_path / "scansione.pdf"
+        pdf.write_bytes(b"%PDF-1.4 finto")
+        fuori_piano = _risposta(429, headers={"x-ratelimit-limit-req-minute": "0"})
+        with patch("pdf_analyzer.MISTRAL_API_KEY", "chiave"), \
+             patch("pdf_analyzer.USE_MISTRAL_OCR", True), \
+             patch("pdf_analyzer.requests.post", return_value=fuori_piano) as post:
+            assert a.ocr_con_mistral(pdf) is None
+            assert a.ocr_con_mistral(pdf) is None
+        assert post.call_count == 1
+        assert any("Mistral" in av for av in a.avvisi)
+
+
+# ─────────────────────────────────────────────────────────────
 # TEST: _to_float (conversione robusta numeri italiani)
 # ─────────────────────────────────────────────────────────────
 
@@ -565,7 +746,7 @@ class TestScansione:
 
     def _crea_pdf(self, testo_per_pagina: list) -> Path:
         """Crea un PDF di test con il testo specificato per pagina."""
-        import fitz
+        from pdf_analyzer import fitz
         doc = fitz.open()
         for testo in testo_per_pagina:
             page = doc.new_page()

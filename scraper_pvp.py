@@ -132,13 +132,26 @@ def _norm(s: Optional[str]) -> str:
 def _comune_combacia(nome_atteso: str, citta_lotto: Optional[str]) -> bool:
     """
     Match tollerante ai comuni fusi: 'San Martino di Castrozza' combacia con
-    'Primiero San Martino di Castrozza'. Evita falsi positivi tipo
-    Venegono Superiore vs Inferiore (nessuno dei due è sottostringa dell'altro).
+    'Primiero San Martino di Castrozza'.
+
+    Il confronto è per parole intere e solo per nomi di più parole: una
+    sottostringa nuda portava dentro omonimi di mezza Italia ("noli" in
+    Capannoli, "aprica" in Apricale, "temu" in Montemurlo) e un nome di una
+    parola sola aggancia comuni diversi che lo usano come prefisso ("Badia" in
+    Badia Polesine). Il verso inverso (lotto "Ponte" per "Ponte di Legno")
+    non è mai un comune fuso, quindi non è ammesso.
     """
     a, b = _norm(nome_atteso), _norm(citta_lotto)
     if not a or not b:
         return False
-    return a == b or a in b or b in a
+    if a == b:
+        return True
+    return " " in a and f" {a} " in f" {b} "
+
+
+def comune_monitorato(comune: Optional[str], slugs) -> bool:
+    """Il comune di un lotto è tra quelli seguiti, con lo stesso match della ricerca."""
+    return any(_comune_combacia(slug_to_nome(s), comune) for s in slugs)
 
 
 # ──────────────────────────────────────────────────────────────

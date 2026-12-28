@@ -12,7 +12,10 @@ import re
 import time
 from pathlib import Path
 from typing import Optional
-import fitz  # PyMuPDF
+try:
+    import pymupdf as fitz   # PyMuPDF >= 1.24.3: `import fitz` è deprecato
+except ImportError:
+    import fitz
 import requests
 from google import genai
 from config import (
@@ -30,10 +33,18 @@ except ImportError:
     GEMINI_MODEL_FALLBACK = "gemini-flash-lite-latest"
 
 try:
-    from config import GROQ_API_KEY, GROQ_MODEL
+    from config import GROQ_API_KEY, GROQ_MODELS, GROQ_MAX_TOKENS
 except ImportError:
     GROQ_API_KEY = ""
-    GROQ_MODEL = "llama-3.3-70b-versatile"
+    GROQ_MODELS = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]
+    GROQ_MAX_TOKENS = 1200
+
+try:
+    from config import MAX_ATTESA_RATE_LIMIT_S
+except ImportError:
+    MAX_ATTESA_RATE_LIMIT_S = 90
+
+GROQ_URL = "https://api.groq.com/openai/v1"
 
 try:
     from config import MISTRAL_API_KEY, MISTRAL_OCR_MODEL
@@ -359,10 +370,50 @@ _WATERMARK = "Astalegale.net"
 
 class PDFAnalyzer:
     def __init__(self, api_key: str = GEMINI_API_KEY, model: str = GEMINI_MODEL):
-        self.client = genai.Client(api_key=api_key) if api_key else None
+        # google-genai di default non ha timeout (HttpOptions.timeout=None):
+        # una richiesta appesa fermerebbe il run fino al timeout del job. Una
+        # scansione di 15 pagine richiede di norma 20-60 s. Valore in ms.
+        self.client = (genai.Client(api_key=api_key,
+                                    http_options=genai.types.HttpOptions(timeout=120_000))
+                       if api_key else None)
         self.model = model
         self.text_provider = PDF_TEXT_PROVIDER if PDF_TEXT_PROVIDER in {"groq", "gemini"} else "groq"
+        # Stato del run: modelli Groq ancora in catalogo (risolti alla prima
+        # chiamata) e modelli con la quota giornaliera finita, da non
+        # ritentare a ogni PDF.
+        self._modelli_groq: Optional[list[str]] = None
+        self._esauriti: set[str] = set()
+        self._sovraccarichi: dict[str, int] = {}
+        # Problemi dei provider che chi legge il report deve sapere (un
+        # modello ritirato, una quota finita): main.py li manda su Telegram.
+        self.avvisi: list[str] = []
         print(f"✅ PDFAnalyzer pronto — testo: {self.text_provider} | Gemini: {self.model}")
+
+    def _avvisa(self, testo: str) -> None:
+        print(f"    ⚠️ {testo}")
+        if testo not in self.avvisi:
+            self.avvisi.append(testo)
+
+    @staticmethod
+    def _sovraccarico(err: str) -> bool:
+        """503/504 o timeout: il modello è intasato, ritentarlo subito non serve."""
+        return any(k in err for k in ("503", "UNAVAILABLE", "504", "DEADLINE_EXCEEDED", "timed out"))
+
+    def _segna_sovraccarico(self, modello: str) -> None:
+        """
+        Al secondo sovraccarico il modello si salta per il resto del run. Il
+        14/11/2026 gemini-flash-latest ha risposto 503/504 a 19 chiamate su 19,
+        e ogni 504 arrivava dopo i 120 s di timeout: ~20 dei 25 minuti di
+        budget persi, mentre flash-lite rispondeva al primo colpo.
+        """
+        self._sovraccarichi[modello] = self._sovraccarichi.get(modello, 0) + 1
+        if self._sovraccarichi[modello] >= 2:
+            self._quota_finita(modello, "sovraccarico (503/504 ripetuti)")
+
+    def _quota_finita(self, modello: str, motivo: str) -> None:
+        if modello not in self._esauriti:
+            self._esauriti.add(modello)
+            self._avvisa(f"{modello}: {motivo}, saltato per il resto del run")
 
     def scarica_pdf(self, url: str, cookies: Optional[dict] = None) -> Optional[Path]:
         """
@@ -523,10 +574,13 @@ class PDFAnalyzer:
             print(f"    ❌ Lettura PDF fallita: {e}")
             return None
 
-        # Gemini ha un limite ~20MB per il PDF inline
+        # Gemini accetta PDF inline fino a ~20 MB. Una scansione pesante si
+        # ritaglia alle pagine che si leggono comunque (MAX_PDF_PAGES).
         if len(pdf_bytes) > 20 * 1024 * 1024:
-            print(f"    ⚠️ PDF troppo grande per analisi nativa ({len(pdf_bytes)//1024//1024} MB)")
-            return None
+            pdf_bytes = self._ritaglia_pdf(pdf_path)
+            if not pdf_bytes or len(pdf_bytes) > 20 * 1024 * 1024:
+                print("    ⚠️ PDF troppo grande per analisi nativa anche ritagliato")
+                return None
 
         from google.genai import types
 
@@ -535,6 +589,8 @@ class PDFAnalyzer:
             modelli.append(GEMINI_MODEL_FALLBACK)
 
         for modello in modelli:
+            if modello in self._esauriti:
+                continue
             for attempt in range(1, PDF_RETRY_ATTEMPTS + 1):
                 try:
                     response = self.client.models.generate_content(
@@ -549,10 +605,16 @@ class PDFAnalyzer:
                     return dati
                 except Exception as e:
                     err = str(e)
-                    if ("429" in err or "RESOURCE_EXHAUSTED" in err) and attempt < PDF_RETRY_ATTEMPTS:
-                        secs = self._parse_retry_delay(err) or 30
+                    if "429" in err or "RESOURCE_EXHAUSTED" in err:
+                        secs = self._attesa_gemini(err, modello)
+                        if secs is None or attempt >= PDF_RETRY_ATTEMPTS:
+                            break  # quota finita: prova il prossimo modello
                         print(f"    ⏱️  Rate limit Vision {modello} — attendo {secs}s...")
                         time.sleep(secs + 2)
+                    elif self._sovraccarico(err):
+                        print(f"    ⚠️ Vision {modello} sovraccarico: {err[:80]} — provo il modello successivo")
+                        self._segna_sovraccarico(modello)
+                        break
                     else:
                         print(f"    ⚠️ Vision {modello} fallito (tent. {attempt}): {err[:120]}")
                         if attempt < PDF_RETRY_ATTEMPTS:
@@ -563,12 +625,28 @@ class PDFAnalyzer:
         print("    ❌ Analisi nativa Gemini Vision fallita")
         return None
 
+    @staticmethod
+    def _ritaglia_pdf(pdf_path: Path) -> Optional[bytes]:
+        """Le sole prime MAX_PDF_PAGES pagine, ricompresse."""
+        try:
+            doc = fitz.open(str(pdf_path))
+            if len(doc) > MAX_PDF_PAGES:
+                doc.select(list(range(MAX_PDF_PAGES)))
+            pagine = len(doc)
+            dati = doc.tobytes(garbage=3, deflate=True)
+            doc.close()
+            print(f"    ✂️  PDF ritagliato a {pagine} pagine: {len(dati) / 1024 / 1024:.1f} MB")
+            return dati
+        except Exception as e:
+            print(f"    ⚠️ Ritaglio PDF fallito: {str(e)[:100]}")
+            return None
+
     def ocr_con_mistral(self, pdf_path: Path) -> Optional[str]:
         """
         Estrae markdown da un PDF scansionato con Mistral OCR.
         Usa l'endpoint REST ufficiale /v1/ocr con data URI base64.
         """
-        if not USE_MISTRAL_OCR or not MISTRAL_API_KEY:
+        if not USE_MISTRAL_OCR or not MISTRAL_API_KEY or MISTRAL_OCR_MODEL in self._esauriti:
             return None
 
         try:
@@ -599,6 +677,12 @@ class PDFAnalyzer:
                 json=payload,
                 timeout=120,
             )
+            # Limite 0 richieste/minuto = l'OCR non è nel piano della chiave
+            # (visto a ottobre 2026): inutile ritentarlo a ogni scansione.
+            if resp.status_code == 429 and resp.headers.get("x-ratelimit-limit-req-minute") == "0":
+                self._quota_finita(MISTRAL_OCR_MODEL, "OCR non incluso nel piano Mistral "
+                                   "(limite 0/min): le scansioni vanno tutte su Gemini Vision")
+                return None
             resp.raise_for_status()
             data = resp.json()
             pages = data.get("pages") or []
@@ -738,11 +822,10 @@ class PDFAnalyzer:
         ~20 richieste/giorno, non deve scattare su ogni PDF.
         """
         hints = _hints_deterministici(testo)
-        prompt_groq = _build_prompt(_riduci_testo_per_groq(testo), hints)
         prompt_gemini = _build_prompt(testo, hints)
 
         def chiama_groq() -> Optional[dict]:
-            return self._applica_hints(self._prova_groq(prompt_groq), hints)
+            return self._applica_hints(self._prova_groq(testo, hints), hints)
 
         def chiama_gemini() -> Optional[dict]:
             return self._applica_hints(self._prova_gemini_chain(prompt_gemini), hints)
@@ -796,54 +879,141 @@ class PDFAnalyzer:
                 dati[campo] = hints[campo]
         return dati
 
-    def _prova_groq(self, prompt: str) -> Optional[dict]:
-        """Tenta Groq come backend alternativo gratuito (OpenAI-compatible API)."""
+    def _groq_headers(self) -> dict:
+        return {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
+
+    def _modelli_groq_disponibili(self) -> list[str]:
+        """
+        I modelli di GROQ_MODELS ancora nel catalogo Groq, nell'ordine di
+        preferenza. Calcolato una volta per run: un modello ritirato si
+        scopre qui, non con un 404 su ogni PDF. Se il catalogo non risponde
+        si tiene la lista com'è (i 404 la sfoltiranno strada facendo).
+        """
+        if self._modelli_groq is not None:
+            return self._modelli_groq
+        try:
+            resp = requests.get(f"{GROQ_URL}/models", headers=self._groq_headers(), timeout=20)
+            resp.raise_for_status()
+            catalogo = {m["id"] for m in resp.json().get("data", [])}
+        except Exception as e:
+            print(f"    ⚠️ Catalogo Groq non leggibile ({str(e)[:80]}) — uso la lista configurata")
+            self._modelli_groq = list(GROQ_MODELS)
+            return self._modelli_groq
+
+        self._modelli_groq = [m for m in GROQ_MODELS if m in catalogo]
+        ritirati = [m for m in GROQ_MODELS if m not in catalogo]
+        if not self._modelli_groq:
+            self._avvisa(f"nessun modello Groq configurato è ancora disponibile "
+                         f"({', '.join(GROQ_MODELS)}): aggiornare GROQ_MODELS in config.py")
+        elif ritirati:
+            self._avvisa(f"modelli Groq ritirati: {', '.join(ritirati)}")
+        return self._modelli_groq
+
+    @staticmethod
+    def _payload_groq(modello: str, prompt: str, formato: str) -> dict:
+        payload = {
+            "model": modello,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.1,
+            "max_tokens": GROQ_MAX_TOKENS,
+            "response_format": (
+                {"type": "json_schema", "json_schema": _JSON_SCHEMA}
+                if formato == "json_schema" else {"type": "json_object"}),
+        }
+        # gpt-oss ragiona prima di rispondere e il ragionamento conta nei token
+        # di output: "low" basta per un'estrazione e non sfora max_tokens.
+        if modello.startswith("openai/gpt-oss"):
+            payload["reasoning_effort"] = "low"
+        return payload
+
+    def _prova_groq(self, testo: str, hints: Optional[dict] = None) -> Optional[dict]:
+        """
+        Estrazione via Groq (API OpenAI-compatible), ruotando tra i modelli.
+
+        Il free tier concede 8.000 token/minuto per modello e una perizia ne
+        usa ~7.000, quindi il rate limit scatta quasi a ogni PDF: invece di
+        aspettare si passa al modello successivo, che ha la sua quota. Solo se
+        sono tutti fermi si attende il retry-after più breve. Un 413 (richiesta
+        oltre il tetto) riduce il testo e ritenta; un 404 (modello ritirato) o
+        una quota giornaliera finita escludono il modello per il resto del run.
+        """
         if not GROQ_API_KEY or not GROQ_API_KEY.strip():
             print("    ⚠️ Groq non configurato — salto")
             return None
 
-        payload = {
-            "model": GROQ_MODEL,
-            "messages": [{"role": "user", "content": prompt}],
-            "temperature": 0.1,
-            "max_tokens": 1800,
-            "response_format": {
-                "type": "json_schema",
-                "json_schema": _JSON_SCHEMA,
-            },
-        }
-        headers = {
-            "Authorization": f"Bearer {GROQ_API_KEY}",
-            "Content-Type": "application/json",
-        }
+        max_chars = GROQ_MAX_PROMPT_CHARS
+        for _giro in range(3):
+            attesa = None
+            for modello in self._modelli_groq_disponibili():
+                if modello in self._esauriti:
+                    continue
+                formato, resp = "json_schema", None
+                for _tentativo in range(4):
+                    prompt = _build_prompt(_riduci_testo_per_groq(testo, max_chars), hints)
+                    print(f"    🔄 Groq testo [{modello}]...")
+                    try:
+                        resp = requests.post(f"{GROQ_URL}/chat/completions",
+                                             headers=self._groq_headers(),
+                                             json=self._payload_groq(modello, prompt, formato),
+                                             # una risposta buona arriva in 1-3 s
+                                             timeout=30)
+                    except Exception as e:
+                        print(f"    ❌ Groq {modello} non raggiungibile: {str(e)[:100]}")
+                        resp = None
+                        break
+                    if resp.status_code == 413 and max_chars > 4000:
+                        max_chars = int(max_chars * 0.75)
+                        print(f"    ✂️  Richiesta oltre il limite di token — riduco il testo a {max_chars} caratteri")
+                        continue
+                    if resp.status_code == 400 and formato == "json_schema":
+                        # json_schema non supportato o output fuori schema:
+                        # resta almeno il vincolo JSON object.
+                        formato = "json_object"
+                        continue
+                    break
+                else:
+                    continue
 
+                if resp is None:
+                    continue
+                if resp.status_code == 404:
+                    self._quota_finita(modello, "ritirato da Groq (404)")
+                    continue
+                if resp.status_code == 429:
+                    secondi = self._retry_after(resp)
+                    if secondi > MAX_ATTESA_RATE_LIMIT_S or "per day" in resp.text.lower():
+                        self._quota_finita(modello, "quota giornaliera Groq finita")
+                    else:
+                        attesa = secondi if attesa is None else min(attesa, secondi)
+                        print(f"    ⏭️  {modello} al limite al minuto — provo il modello successivo")
+                    continue
+                if resp.status_code != 200:
+                    print(f"    ❌ Groq {modello} HTTP {resp.status_code}: {resp.text[:120]}")
+                    continue
+                try:
+                    content = resp.json()["choices"][0]["message"]["content"]
+                    dati = self._normalizza(json.loads(content))
+                except Exception as e:
+                    print(f"    ❌ Groq {modello} risposta non valida: {str(e)[:100]}")
+                    continue
+                print(f"    🤖 Groq OK [{modello}] — occupazione: {dati.get('stato_occupazione')}")
+                return dati
+
+            if attesa is None:
+                break   # nessun modello solo momentaneamente fermo: inutile aspettare
+            print(f"    ⏱️  Tutti i modelli Groq al limite al minuto — attendo {attesa:.0f}s")
+            time.sleep(attesa + 1)
+
+        print("    ❌ Groq fallito su tutti i modelli")
+        return None
+
+    @staticmethod
+    def _retry_after(resp) -> float:
+        """Secondi indicati da Groq per riprovare (header retry-after)."""
         try:
-            print(f"    🔄 Groq testo [{GROQ_MODEL}]...")
-            resp = requests.post(
-                "https://api.groq.com/openai/v1/chat/completions",
-                headers=headers,
-                json=payload,
-                timeout=60,
-            )
-            if resp.status_code == 400:
-                # Alcuni modelli/ambienti Groq non supportano ancora json_schema:
-                # manteniamo almeno il vincolo JSON object.
-                payload["response_format"] = {"type": "json_object"}
-                resp = requests.post(
-                    "https://api.groq.com/openai/v1/chat/completions",
-                    headers=headers,
-                    json=payload,
-                    timeout=60,
-                )
-            resp.raise_for_status()
-            content = resp.json()["choices"][0]["message"]["content"]
-            dati = json.loads(content)
-            dati = self._normalizza(dati)
-            print(f"    🤖 Groq OK [{GROQ_MODEL}] — occupazione: {dati.get('stato_occupazione')}")
-            return dati
-        except Exception as e:
-            print(f"    ❌ Groq fallito: {e}")
-            return None
+            return float(resp.headers.get("retry-after", 10))
+        except (TypeError, ValueError):
+            return 10.0
 
     def _prova_gemini_chain(self, prompt: str) -> Optional[dict]:
         """Prova Gemini primario e fallback."""
@@ -856,6 +1026,8 @@ class PDFAnalyzer:
             modelli_gemini.append(GEMINI_MODEL_FALLBACK)
 
         for modello in modelli_gemini:
+            if modello in self._esauriti:
+                continue
             risultato = self._prova_modello(prompt, modello)
             if risultato is not None:
                 return risultato
@@ -892,16 +1064,18 @@ class PDFAnalyzer:
 
             except Exception as e:
                 err_str = str(e)
-                # Quota esaurita: leggi il retryDelay se disponibile
+                # Rate limit: attesa breve se è il limite al minuto, altrimenti
+                # (quota giornaliera) il modello si salta per il resto del run.
                 if "429" in err_str or "RESOURCE_EXHAUSTED" in err_str:
-                    retry_secs = self._parse_retry_delay(err_str)
-                    if retry_secs and attempt < PDF_RETRY_ATTEMPTS:
-                        print(f"    ⏱️  Rate limit {modello} — attendo {retry_secs}s...")
-                        time.sleep(retry_secs + 2)
-                    elif attempt < PDF_RETRY_ATTEMPTS:
-                        time.sleep(60)
-                    else:
-                        return None  # quota esaurita, prova il prossimo modello
+                    retry_secs = self._attesa_gemini(err_str, modello)
+                    if retry_secs is None or attempt >= PDF_RETRY_ATTEMPTS:
+                        return None  # prova il prossimo modello
+                    print(f"    ⏱️  Rate limit {modello} — attendo {retry_secs}s...")
+                    time.sleep(retry_secs + 2)
+                elif self._sovraccarico(err_str):
+                    print(f"    ⚠️ Gemini {modello} sovraccarico: {err_str[:80]} — provo il modello successivo")
+                    self._segna_sovraccarico(modello)
+                    return None
                 else:
                     print(f"    ❌ Gemini errore {modello} (tentativo {attempt}): {e}")
                     if attempt < PDF_RETRY_ATTEMPTS:
@@ -909,14 +1083,29 @@ class PDFAnalyzer:
 
         return None
 
+    def _attesa_gemini(self, error_str: str, modello: str) -> Optional[int]:
+        """
+        Secondi da attendere dopo un 429 di Gemini, o None se non vale la pena:
+        a quota giornaliera finita Gemini chiede di riprovare tra ~12 ore
+        (retryDelay 43593s) e prima di questo controllo il job dormiva
+        davvero 12 ore, finché il timeout di GitHub lo uccideva senza report.
+        """
+        secs = self._parse_retry_delay(error_str)
+        if "PerDay" in error_str or (secs is not None and secs > MAX_ATTESA_RATE_LIMIT_S):
+            self._quota_finita(modello, "quota giornaliera Gemini finita")
+            return None
+        return secs if secs is not None else 30
+
     def _parse_retry_delay(self, error_str: str) -> Optional[int]:
         """Estrae il retryDelay dalla stringa di errore Gemini."""
         m = re.search(r"retryDelay['\"]:\s*['\"](\d+)s", error_str)
         if m:
             return int(m.group(1))
-        m = re.search(r"retry in (\d+)", error_str, re.IGNORECASE)
-        if m:
-            return int(m.group(1))
+        # "Please retry in 12h6m33.7s" / "retry in 41.2s"
+        m = re.search(r"retry in (?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s)?", error_str, re.IGNORECASE)
+        if m and any(m.groups()):
+            ore, minuti, secondi = (float(g) if g else 0.0 for g in m.groups())
+            return int(ore * 3600 + minuti * 60 + secondi)
         return None
 
     def _parse_json_risposta(self, risposta: str, modello: str) -> Optional[dict]:

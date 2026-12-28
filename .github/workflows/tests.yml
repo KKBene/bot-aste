@@ -1,0 +1,35 @@
+name: Test
+
+# Gira a ogni push con lo STESSO set di dipendenze del job settimanale: una
+# dipendenza dimenticata in requirements-job.txt (curl_cffi, luglio 2026) si
+# scopre qui il giorno del commit, non al primo venerdì che fallisce.
+on:
+  push:
+  pull_request:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installa le dipendenze del job + pytest
+        run: pip install -r requirements-job.txt pytest
+
+      - name: Il bot si importa con le sole dipendenze del job
+        run: python -c "import main"
+
+      # I test marcati `network` (servizi reali, quote gratuite) restano fuori:
+      # vedi tests/conftest.py.
+      - name: Test offline
+        run: python -m pytest -q

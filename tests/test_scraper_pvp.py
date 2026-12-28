@@ -87,6 +87,26 @@ class TestComuneCombacia:
     def test_no_falso_positivo_superiore_inferiore(self):
         assert not s._comune_combacia("Venegono Superiore", "Venegono Inferiore")
 
+    # omonimi parziali realmente restituiti da PVP (ottobre 2026): finivano
+    # nel report "Vacanza" come se fossero in Liguria o in montagna
+    @pytest.mark.parametrize("atteso,citta", [
+        ("Noli", "Capannoli"),
+        ("Noli", "Bagnoli di Sopra"),
+        ("Aprica", "Apricale"),
+        ("Temu", "Montemurlo"),
+        ("Pila", "Spilamberto"),
+        ("Edolo", "Castenedolo"),
+        ("Imperia", "Rocca Imperiale"),
+        ("Imperia", "Poggio Imperiale"),
+        ("Badia", "Badia Polesine"),
+        ("Badia", "Badia Tedalda"),
+        ("Badia", "Abbadia San Salvatore"),
+        ("Ponte di Legno", "Ponte"),
+        ("Corvara in Badia", "Corvara"),
+    ])
+    def test_no_omonimi_parziali(self, atteso, citta):
+        assert not s._comune_combacia(atteso, citta)
+
     def test_no_match_su_none(self):
         assert not s._comune_combacia("Tradate", None)
         assert not s._comune_combacia("", "Tradate")

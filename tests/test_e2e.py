@@ -28,6 +28,7 @@ from notifier import _formatta_asta, send_digest
 # TEST E2E: Scraping + Scoring
 # ─────────────────────────────────────────────────────────────
 
+@pytest.mark.network
 class TestE2EScrapeScore:
     """
     Scraping reale + scoring — verifica il flusso dati dall'inizio alla fine.
@@ -93,20 +94,18 @@ class TestE2EScrapeScore:
 
     def test_scoring_coerente_con_dati_reali(self, annunci_reali):
         """
-        Verifica invarianti economici:
-        - Annunci con 0 prezzo non devono avere score > 50 (solo per sconto)
-        - Nessuno deve avere score 100 senza analisi PDF
+        Verifica invarianti economici (scorer v3):
+        - occupazione ignota → punteggio di liberabilità neutro, non pieno
+        - senza perizia analizzata lo score è smorzato e non arriva a 100
         """
         for asta in annunci_reali:
             score, bd = calcola_score(asta)
 
-            # Senza dati PDF → max 35+10+8+10+10 = 73 se tutto default
-            # (nessuno può avere 35pt di sconto + 25pt di occupazione LIBERO
-            #  senza analisi PDF che dice LIBERO)
-            # Quindi: senza PDF, il max teorico è ragionevole
             if not asta.get("stato_occupazione"):
-                # Occupazione sconosciuta → max 10pt per quella componente
-                assert bd["pts_occupazione"] == 10
+                assert bd["pts_liberabilita"] == 7.0
+            if not asta.get("analisi_pdf") and asta.get("valore_mercato") is None:
+                assert bd["molt_confidenza"] == 0.85
+                assert score < 100
 
     def test_stampa_report_completo(self, annunci_reali):
         """Genera e stampa il report finale per ispezione visiva."""
@@ -139,6 +138,7 @@ class TestE2EScrapeScore:
 # TEST: Gemini su testi sintetici (senza rete per PDF reali)
 # ─────────────────────────────────────────────────────────────
 
+@pytest.mark.network
 class TestE2EAnalisiPDF:
     """
     Testa la pipeline PDF su testi sintetici già estratti.

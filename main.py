@@ -3,12 +3,13 @@
 Bot Aste — Orchestratore principale.
 
 Flusso completo:
-  1. Scraping astalegale.net con Playwright
-  2. Salvataggio su Supabase
-  3. Analisi PDF perizie con Gemini
-  4. Calcolo score opportunità (0-100)
+  1. Scraping PVP (fonte-madre, API JSON) + IVG come fonte aggiuntiva
+  2. Salvataggio su Supabase, storico prezzi, annunci spariti/scaduti
+  3. Analisi PDF perizie (Groq, Mistral OCR sulle scansioni, Gemini di
+     riserva) entro un budget di tempo; perizie mancanti cercate su astalegale
+  4. Geocoding, stima di mercato da comparabili, score opportunità (0-100)
   5. Sync opzionale su Google Sheets
-  6. Digest Telegram con top offerte
+  6. Report PDF settimanale su Telegram (fallback: digest testuale)
 
 Esegui manualmente:  python3 main.py
 Esegui solo scraping: python3 main.py --no-pdf --no-sheet
@@ -17,6 +18,7 @@ import asyncio
 import json
 import sys
 import tempfile
+import time
 import traceback
 from datetime import datetime
 from pathlib import Path
@@ -24,7 +26,7 @@ from pathlib import Path
 from config import (
     COMUNI_PER_LOCALITA, SCRAPA_LOCALITA,
     CATEGORIA_RESIDENZIALE, FONTE_ASTE, USA_IVG,
-    GEMINI_API_KEY, GEMINI_MODEL,
+    GEMINI_API_KEY, GEMINI_MODEL, PDF_BUDGET_MINUTI,
     SCORE_MINIMO_NOTIFICA, TOP_N_NOTIFICA,
     SYNC_TO_SHEETS,
 )
@@ -35,12 +37,15 @@ import database as db
 if FONTE_ASTE == "astalegale":
     from scraper_api import run_scraper
 else:
-    from scraper_pvp import run_scraper, merge_deterministici, cerca_perizia_astalegale
+    from scraper_pvp import (run_scraper, merge_deterministici, cerca_perizia_astalegale,
+                             comune_monitorato)
 from pdf_analyzer import PDFAnalyzer
 from scorer import calcola_score
-from market_estimate import stima_lotti
 from geocoding import geocodifica
-from scraper_ivg import run_scraper as run_scraper_ivg
+# market_estimate e scraper_ivg sono arricchimenti: si importano dove servono,
+# dentro il loro try. Un import in testa al file che fallisce uccide il run
+# prima ancora di poter mandare l'errore su Telegram (successo dal 31/7 al
+# 2/10/2026: curl_cffi mancava nel job cloud).
 from notifier import send_start, send_digest, send_error, send_document, send_message, aste_notificabili
 from pdf_report import genera_report_lombardia, genera_report_vacanza, prepara_novita
 
@@ -70,7 +75,7 @@ LIMIT_PDF = int(_lim) if _lim and _lim.isdigit() else None
 
 def step(label: str):
     print(f"\n{'─'*55}")
-    print(f"  {label}")
+    print(f"  {label}  [{datetime.now():%H:%M:%S}]")
     print(f"{'─'*55}")
 
 
@@ -89,6 +94,9 @@ def main():
     errori_count = 0
     variazioni_count = 0
     sparite_count = 0
+    # Cose che chi legge il report deve sapere anche se il run riesce
+    # (modello ritirato, quota finita, perizie rimandate): vanno su Telegram.
+    avvisi: list[str] = []
 
     try:
         if not DRY_RUN:
@@ -138,6 +146,7 @@ def main():
         # portato, confrontando comune e importi.
         if USA_IVG and FONTE_ASTE != "astalegale":
             try:
+                from scraper_ivg import run_scraper as run_scraper_ivg
                 gia_viste = list(attive.values()) + [
                     {"comune": a.get("comune"), "prezzo_base": a.get("prezzo_base"),
                      "offerta_minima": a.get("offerta_minima")} for a in nuovi_annunci]
@@ -205,6 +214,19 @@ def main():
                 sparite_count = db.marca_sparite(spariti)
                 print(f"  🗑️  Annunci non più disponibili: {sparite_count}")
 
+            # Annunci di comuni che non seguiamo (omonimi entrati prima che la
+            # ricerca PVP confrontasse i nomi per parole intere, o comuni tolti
+            # dalla lista): lo scrape non li rivedrebbe mai, resterebbero nel
+            # report per sempre. Si confronta con la lista intera, non con
+            # l'eventuale --comuni del run.
+            if FONTE_ASTE != "astalegale":
+                tutti = list(comune_to_cat)
+                fuori_zona = [codice for codice, info in attive.items()
+                              if info.get("comune") and not comune_monitorato(info["comune"], tutti)]
+                if fuori_zona:
+                    db.marca_fuori_zona(fuori_zona)
+                    print(f"  🧭 Annunci di comuni non seguiti tolti dal report: {len(fuori_zona)}")
+
             # Rete di sicurezza: marca 'venduto' le aste con data già passata
             # (non più offerte valide), anche se ancora viste nello scrape.
             scadute = db.marca_scadute()
@@ -228,13 +250,26 @@ def main():
             # avviso di vendita (fallback verificato — contiene occupazione,
             # superficie, valore, catasto).
             aste_da_analizzare = db.get_aste_da_analizzare()
+            # Se il budget non basta per tutti, si comincia dalla zona
+            # d'interesse principale (ordine delle categorie in config).
+            ordine = {cat: i for i, cat in enumerate(COMUNI_PER_LOCALITA)}
+            aste_da_analizzare.sort(key=lambda a: ordine.get(a.get("categoria_localita"), len(ordine)))
             if LIMIT_PDF is not None:
                 aste_da_analizzare = aste_da_analizzare[:LIMIT_PDF]
                 print(f"  ⚙️  Limite PDF: analizzo {len(aste_da_analizzare)}")
-            print(f"  PDF da analizzare: {len(aste_da_analizzare)}")
+            print(f"  PDF da analizzare: {len(aste_da_analizzare)} "
+                  f"(budget {PDF_BUDGET_MINUTI:g} min)")
 
             analyzer = PDFAnalyzer(GEMINI_API_KEY, GEMINI_MODEL)
-            for asta in aste_da_analizzare:
+            scadenza = time.monotonic() + PDF_BUDGET_MINUTI * 60
+            for i, asta in enumerate(aste_da_analizzare):
+                if time.monotonic() > scadenza:
+                    rimandati = len(aste_da_analizzare) - i
+                    print(f"\n  ⏱️  Budget di {PDF_BUDGET_MINUTI:g} min esaurito: "
+                          f"{rimandati} PDF rimandati al prossimo run")
+                    avvisi.append(f"{rimandati} perizie non ancora analizzate (riprese al prossimo run): "
+                                  f"il loro score è provvisorio")
+                    break
                 codice = asta["codice"]
                 # PVP non allega sempre la perizia: senza quella il valore di
                 # mercato resta ignoto (l'avviso riporta solo il prezzo base).
@@ -267,6 +302,7 @@ def main():
                 except Exception as e:
                     print(f"    ❌ Errore: {e}")
                     errori_count += 1
+            avvisi.extend(analyzer.avvisi)
 
         # ─────────────────────────────────────────────────────
         # STEP 4: Scoring
@@ -301,12 +337,18 @@ def main():
                     print(f"  📍 Coordinate ricavate per geocoding: {geocodificate}")
 
                 try:
-                    stime_mercato = stima_lotti(
-                        [a for a in aste_da_scorare if a.get("superficie_mq")],
-                        verbose=False)
+                    from market_estimate import stima_lotti
+                    da_stimare = [a for a in aste_da_scorare if a.get("superficie_mq")]
+                    stime_mercato = stima_lotti(da_stimare, verbose=False)
                     print(f"  🏘️  Stime di mercato da comparabili: {len(stime_mercato)}")
+                    # scarica_annunci non solleva eccezioni: un blocco del sito
+                    # (403 a tutti i comuni) si vede solo così
+                    if da_stimare and not stime_mercato:
+                        avvisi.append("stima di mercato: nessun annuncio comparabile scaricato "
+                                      "(immobiliare.it irraggiungibile o bloccato?) — restano le stime precedenti")
                 except Exception as e:
                     print(f"  ⚠️ Stima di mercato non disponibile: {str(e)[:100]}")
+                    avvisi.append(f"stima di mercato non aggiornata: {str(e)[:100]}")
 
             for asta in aste_da_scorare:
                 try:
@@ -390,11 +432,14 @@ def main():
                         per_cat["montagna"], per_cat["mare"], novita, tmp_path,
                         nuovi_settimana, ribassi_settimana)
 
-                    send_message(
+                    testo = (
                         f"Report Aste — {datetime.now().strftime('%d/%m/%Y')}\n"
                         f"{nuovi_settimana} nuovi annunci, {ribassi_settimana} ribassati questa settimana.\n"
                         f"Due PDF in arrivo: Lombardia e Vacanza."
                     )
+                    if avvisi:
+                        testo += "\n\nDa sapere:\n" + "\n".join(f"⚠️ {a}" for a in avvisi)
+                    send_message(testo)
                     send_document(pdf_lom, caption=f"Casa — Lombardia ({len(per_cat['citta'])} opportunità)")
                     send_document(pdf_vac, caption=(
                         f"Vacanza — Montagna & Mare "
@@ -444,6 +489,8 @@ def main():
             db.end_run(run_id, "error", nuovi_count, pdf_count, errori_count + 1)
         if not SKIP_TELEGRAM and not DRY_RUN:
             send_error(str(e))
+        # Il job deve risultare fallito anche su GitHub, non verde.
+        sys.exit(1)
 
 
 if __name__ == "__main__":

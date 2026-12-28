@@ -1,0 +1,52 @@
+name: Keepalive
+
+# Due cose si spengono da sole se nessuno le tocca:
+# - Supabase (piano gratuito) mette in pausa il progetto dopo 7 giorni senza
+#   attività. Il bot gira ogni 7 giorni e GitHub ritarda gli avvii anche di
+#   ore: basta un ritardo per farlo scattare (successo a novembre 2026).
+# - GitHub disattiva gli schedule dopo 60 giorni senza commit.
+# Questo job a metà settimana tocca entrambi; se il database non risponde,
+# l'avviso arriva tre giorni prima del run del venerdì.
+on:
+  schedule:
+    - cron: "0 7 * * 2"   # martedì
+  workflow_dispatch: {}
+
+permissions:
+  actions: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Tiene attivo il database Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          curl -fsS -o /dev/null -w "Supabase HTTP %{http_code}\n" --max-time 30 \
+            "${SUPABASE_URL}/rest/v1/runs?select=id&limit=1" \
+            -H "apikey: ${SUPABASE_KEY}" -H "Authorization: Bearer ${SUPABASE_KEY}"
+
+      - name: Tiene attivi gli schedule
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for w in bot.yml keepalive.yml; do
+            curl -sS -o /dev/null -w "enable $w HTTP %{http_code}\n" -X PUT \
+              -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/workflows/$w/enable"
+          done
+
+      - name: Avvisa su Telegram se il database non risponde
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          curl -sS -o /dev/null -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=⚠️ Bot Aste: il database Supabase non risponde (probabilmente in pausa per inattività). Riattivalo dalla dashboard Supabase prima del run di venerdì. Log: ${RUN_URL}"

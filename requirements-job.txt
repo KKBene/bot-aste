@@ -5,7 +5,11 @@
 # (pdf_report.py renderizza HTML/CSS con Chromium — vedi step "Installa
 # Chromium" nel workflow).
 requests>=2.31.0
-supabase>=2.0.0
+supabase>=2.28   # ClientOptions(httpx_client=...) per avere un timeout reale
 PyMuPDF>=1.23.0
 google-genai>=1.0.0
 playwright>=1.40.0
+# Stima di mercato (market_estimate.py): l'impersonation TLS passa il
+# bot-detection di immobiliare.it. Mancava qui e dal 31/7 al 2/10/2026 ogni
+# run settimanale è morto all'import senza mandare nulla.
+curl_cffi>=0.7
