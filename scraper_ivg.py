@@ -91,7 +91,7 @@ CATEGORIE_RESIDENZIALE = {"IMMOBILE RESIDENZIALE"}
 # come commerciale). Il titolo è più vicino alla realtà della categoria.
 _TITOLO_NON_RESIDENZIALE = re.compile(
     r"\b(deposito|capannone|commercial|industrial|negozio|ufficio|opificio|"
-    r"laboratorio|magazzino|terreno|box auto|posto auto|autorimessa|"
+    r"laboratorio|magazzin|terren|box auto|posto auto|autorimessa|"
     r"area edificabile|agricol)\w*", re.I)
 
 
