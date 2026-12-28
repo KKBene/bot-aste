@@ -677,9 +677,12 @@ class PDFAnalyzer:
                 json=payload,
                 timeout=120,
             )
-            # Limite 0 richieste/minuto = l'OCR non è nel piano della chiave
-            # (visto a ottobre 2026): inutile ritentarlo a ogni scansione.
-            if resp.status_code == 429 and resp.headers.get("x-ratelimit-limit-req-minute") == "0":
+            # OCR fuori dal piano della chiave: a ottobre 2026 si presentava come
+            # 429 con limite 0/min, da dicembre come 402 "You need a
+            # subscription". Inutile ritentarlo a ogni scansione.
+            fuori_piano = resp.status_code == 402 or (
+                resp.status_code == 429 and resp.headers.get("x-ratelimit-limit-req-minute") == "0")
+            if fuori_piano:
                 self._quota_finita(MISTRAL_OCR_MODEL, "OCR non incluso nel piano Mistral "
                                    "(limite 0/min): le scansioni vanno tutte su Gemini Vision")
                 return None

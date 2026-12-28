@@ -696,10 +696,13 @@ class TestLimitiProvider:
         dati = a._ritaglia_pdf(self._pdf(tmp_path, pagine=MAX_PDF_PAGES + 5))
         assert len(fitz.open(stream=dati, filetype="pdf")) == MAX_PDF_PAGES
 
-    def test_mistral_ocr_fuori_piano_non_si_ritenta(self, a, tmp_path):
+    @pytest.mark.parametrize("fuori_piano", [
+        _risposta(429, headers={"x-ratelimit-limit-req-minute": "0"}),   # ottobre 2026
+        _risposta(402, testo="You need a subscription to access this API."),  # dicembre 2026
+    ], ids=["429-limite-zero", "402-abbonamento"])
+    def test_mistral_ocr_fuori_piano_non_si_ritenta(self, a, tmp_path, fuori_piano):
         pdf = tmp_path / "scansione.pdf"
         pdf.write_bytes(b"%PDF-1.4 finto")
-        fuori_piano = _risposta(429, headers={"x-ratelimit-limit-req-minute": "0"})
         with patch("pdf_analyzer.MISTRAL_API_KEY", "chiave"), \
              patch("pdf_analyzer.USE_MISTRAL_OCR", True), \
              patch("pdf_analyzer.requests.post", return_value=fuori_piano) as post:
