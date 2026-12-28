@@ -547,7 +547,10 @@ class TestLimitiProvider:
     MODELLI = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b"]
 
     @pytest.fixture
-    def a(self):
+    def a(self, monkeypatch):
+        # Le chiamate HTTP sono mockate, ma senza chiave _prova_groq esce
+        # subito: in CI il .env non c'è.
+        monkeypatch.setattr("pdf_analyzer.GROQ_API_KEY", "test-key")
         a = PDFAnalyzer(GEMINI_API_KEY, GEMINI_MODEL)
         a._modelli_groq = list(self.MODELLI)   # catalogo già risolto
         return a
