@@ -408,7 +408,11 @@ class PDFAnalyzer:
         # una richiesta appesa fermerebbe il run fino al timeout del job. Una
         # scansione di 15 pagine richiede di norma 20-60 s. Valore in ms.
         self.client = (genai.Client(api_key=api_key,
-                                    http_options=genai.types.HttpOptions(timeout=120_000))
+                                    http_options=genai.types.HttpOptions(
+                                        # google-genai 3.x passa di default all'API v1, dove
+                                        # gli alias "-latest" danno 404 (run del 28/12/2026:
+                                        # tutte le scansioni perse). v1beta li espone.
+                                        api_version="v1beta", timeout=120_000))
                        if api_key else None)
         self.model = model
         self.text_provider = PDF_TEXT_PROVIDER if PDF_TEXT_PROVIDER in {"groq", "gemini"} else "groq"
@@ -427,6 +431,11 @@ class PDFAnalyzer:
         print(f"    ⚠️ {testo}")
         if testo not in self.avvisi:
             self.avvisi.append(testo)
+
+    @staticmethod
+    def _modello_inesistente(err: str) -> bool:
+        """404: modello ritirato o nome sbagliato, ritentarlo non serve."""
+        return "404" in err or "NOT_FOUND" in err
 
     @staticmethod
     def _sovraccarico(err: str) -> bool:
@@ -646,6 +655,9 @@ class PDFAnalyzer:
                             break  # quota finita: prova il prossimo modello
                         print(f"    ⏱️  Rate limit Vision {modello} — attendo {secs}s...")
                         time.sleep(secs + 2)
+                    elif self._modello_inesistente(err):
+                        self._quota_finita(modello, "modello non trovato (404), da aggiornare in config")
+                        break
                     elif self._sovraccarico(err):
                         print(f"    ⚠️ Vision {modello} sovraccarico: {err[:80]} — provo il modello successivo")
                         self._segna_sovraccarico(modello)
@@ -1115,6 +1127,9 @@ class PDFAnalyzer:
                         return None  # prova il prossimo modello
                     print(f"    ⏱️  Rate limit {modello} — attendo {retry_secs}s...")
                     time.sleep(retry_secs + 2)
+                elif self._modello_inesistente(err_str):
+                    self._quota_finita(modello, "modello non trovato (404), da aggiornare in config")
+                    return None
                 elif self._sovraccarico(err_str):
                     print(f"    ⚠️ Gemini {modello} sovraccarico: {err_str[:80]} — provo il modello successivo")
                     self._segna_sovraccarico(modello)

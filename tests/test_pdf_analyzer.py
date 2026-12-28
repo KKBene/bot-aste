@@ -661,6 +661,30 @@ class TestLimitiProvider:
         doc.save(str(path)); doc.close()
         return path
 
+    def test_modello_gemini_404_saltato_per_tutto_il_run(self, a, tmp_path):
+        # run del 28/12/2026: google-genai 3.x su API v1, alias -latest in 404
+        a.model = "gemini-flash-latest"
+        a.client = MagicMock()
+        ok = MagicMock(text=json.dumps(self.OK))
+        a.client.models.generate_content.side_effect = [
+            Exception("404 NOT_FOUND. models/gemini-flash-latest is not found for API version v1"),
+            ok, ok, ok]
+        pdf = self._pdf(tmp_path)
+        with patch("pdf_analyzer.GEMINI_MODEL_FALLBACK", "gemini-flash-lite-latest"), \
+             patch("pdf_analyzer.time.sleep") as sleep:
+            for _ in range(3):
+                assert a.analizza_pdf_nativo(pdf) is not None
+        modelli = [c.kwargs["model"] for c in a.client.models.generate_content.call_args_list]
+        assert modelli == ["gemini-flash-latest"] + ["gemini-flash-lite-latest"] * 3
+        sleep.assert_not_called()
+        assert any("404" in av for av in a.avvisi)
+
+    def test_client_gemini_usa_api_v1beta(self):
+        if not GEMINI_API_KEY:
+            pytest.skip("serve una chiave per costruire il client")
+        a = PDFAnalyzer(GEMINI_API_KEY, GEMINI_MODEL)
+        assert a.client._api_client._http_options.api_version == "v1beta"
+
     def test_vision_sovraccarico_passa_subito_al_modello_successivo(self, a, tmp_path):
         # run del 14/11/2026: flash-latest 503/504 su ogni chiamata, flash-lite ok
         a.model = "gemini-flash-latest"
