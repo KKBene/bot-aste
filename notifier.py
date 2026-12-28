@@ -410,9 +410,21 @@ def tipologia_non_residenziale(asta: dict) -> bool:
     return bool(_TIPOLOGIA_NON_RESIDENZIALE.search(asta.get("tipologia_immobile") or ""))
 
 
+# Multiproprietà: si compra il godimento di qualche settimana l'anno, non una
+# casa. Sei aste attive a dicembre 2026 (Sestriere, Valtournenche, Pinzolo, da
+# €3.900 a €28.000): prezzo bassissimo e "sconto" apparente, nessuna rivendita.
+_MULTIPROPRIETA = re.compile(r"multipropriet|godimento[^.]{0,60}(turnari|ciclic)|time.?shar", re.I)
+
+
+def e_multiproprieta(asta: dict) -> bool:
+    return bool(_MULTIPROPRIETA.search(asta.get("descrizione") or ""))
+
+
 def aste_notificabili(aste: list) -> list:
-    """Tiene le aste ancora giocabili (termine offerte non scaduto) che sono case."""
-    return [a for a in aste if not _termine_scaduto(a) and not tipologia_non_residenziale(a)]
+    """Tiene le aste ancora giocabili (termine offerte non scaduto) che sono case
+    acquistabili: niente lotti non residenziali né multiproprietà."""
+    return [a for a in aste if not _termine_scaduto(a)
+            and not tipologia_non_residenziale(a) and not e_multiproprieta(a)]
 
 
 def send_digest(top_aste: list, statistiche: dict) -> bool:

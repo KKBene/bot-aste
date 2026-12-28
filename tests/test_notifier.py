@@ -452,3 +452,19 @@ class TestSoloCase:
         from notifier import aste_notificabili
         asta = {"codice": "X", "tipologia_immobile": tipologia}
         assert aste_notificabili([asta]) == [asta]
+
+
+class TestMultiproprieta:
+    @pytest.mark.parametrize("descrizione", [
+        "Trattasi di multiproprietà di un appartamento al terzo piano",
+        "Diritto di godimento esclusivo turnario ciclico temporaneo ( multiproprietà )",
+        "quota pari a 125/100.000 ... godimento esclusivo, perpetuo e turnario, limitato al solo periodo",
+    ])
+    def test_esclude_le_multiproprieta(self, descrizione):
+        from notifier import aste_notificabili
+        assert aste_notificabili([{"codice": "X", "descrizione": descrizione}]) == []
+
+    def test_tiene_un_appartamento_normale(self):
+        from notifier import aste_notificabili
+        asta = {"codice": "X", "descrizione": "Appartamento al piano secondo con cantina e box auto"}
+        assert aste_notificabili([asta]) == [asta]
